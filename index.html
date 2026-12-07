@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kumbi · 마음 쉼터</title>
+  <meta name="description" content="잠시 쉬어가는 조용한 놀이터. 모래 정원, 빗소리 창가, 실타래 풀기, 돌탑 쌓기, 색칠 만다라, 색감 퍼즐, 짝맞추기, 마음 비우기, 숨 고르기.">
+  <meta name="theme-color" content="#f8f3ea">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Kumbi · 마음 쉼터">
+  <meta property="og:description" content="잠시 쉬어가는 조용한 놀이터">
+  <meta property="og:url" content="https://kumbimind.com/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='86'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true">
+    <span class="mote mote--a"></span>
+    <span class="mote mote--b"></span>
+    <span class="mote mote--c"></span>
+    <span class="mote mote--d"></span>
+    <span class="mote mote--e"></span>
+  </div>
+
+  <div class="shell">
+    <header class="site-header">
+      <a class="brand" href="#/" aria-label="Kumbi 마음 쉼터 홈으로">
+        <span class="brand__leaf" aria-hidden="true">🌿</span>
+        <span class="brand__text">
+          <span class="brand__title">Kumbi <span class="brand__dot" aria-hidden="true">·</span> 마음 쉼터</span>
+          <span class="tagline">잠시 쉬어가는 조용한 놀이터</span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <button id="soundToggle" class="icon-btn" type="button" aria-pressed="false" aria-label="소리 켜기" title="소리 켜기">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path class="ico__speaker" d="M4 9.5h3.1L12 5.4v13.2l-4.9-4.1H4a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2z"></path>
+            <path class="ico__wave ico__wave--1" d="M15.4 8.6a5 5 0 0 1 0 6.8"></path>
+            <path class="ico__wave ico__wave--2" d="M18 6a8.6 8.6 0 0 1 0 12"></path>
+            <path class="ico__slash" d="M4.5 19.5 19.5 4.5"></path>
+          </svg>
+        </button>
+        <a class="ghost-btn" href="#breath">잠깐 숨 고르기</a>
+      </div>
+    </header>
+
+    <main>
+      <!-- ============ 홈 ============ -->
+      <section class="view view--home is-active" id="view-home" data-view="home" tabindex="-1">
+        <div class="home__intro">
+          <h1 class="home__title">오늘은 어떤 쉼을 골라 볼까요</h1>
+          <p class="home__lede">점수도, 시간도, 재촉도 없어요. 마음이 가는 곳에서 잠시 머물다 가세요.</p>
+        </div>
+
+        <div class="garden-grid">
+          <a class="garden-card" href="#sand" style="--accent:#e9d6b8; --accent-soft:#f7ecd9; --accent-ink:#7d5f3f">
+            <span class="garden-card__emoji" aria-hidden="true">🏖️</span>
+            <span class="garden-card__title">모래 정원</span>
+            <span class="garden-card__sub">Zen Sand Garden</span>
+            <span class="garden-card__desc">손끝으로 모래를 긁고, 조약돌을 놓아 보세요.</span>
+          </a>
+
+          <a class="garden-card" href="#rain" style="--accent:#b9c7d6; --accent-soft:#e6edf3; --accent-ink:#47607a">
+            <span class="garden-card__emoji" aria-hidden="true">🌧️</span>
+            <span class="garden-card__title">빗소리 창가</span>
+            <span class="garden-card__sub">Rainy Window</span>
+            <span class="garden-card__desc">창에 낀 김을 문질러 지우고, 비를 바라보세요.</span>
+          </a>
+
+          <a class="garden-card" href="#untangle" style="--accent:#e3c9c2; --accent-soft:#f4e3de; --accent-ink:#8a5449">
+            <span class="garden-card__emoji" aria-hidden="true">🧶</span>
+            <span class="garden-card__title">실타래 풀기</span>
+            <span class="garden-card__sub">Untangle</span>
+            <span class="garden-card__desc">얽힌 실을 잡아당겨 겹치지 않게 펴 보세요.</span>
+          </a>
+
+          <a class="garden-card" href="#stones" style="--accent:#cdc6b6; --accent-soft:#eeebe2; --accent-ink:#6a6253">
+            <span class="garden-card__emoji" aria-hidden="true">🪨</span>
+            <span class="garden-card__title">돌탑 쌓기</span>
+            <span class="garden-card__sub">Stone Stacking</span>
+            <span class="garden-card__desc">조약돌을 하나씩 올려 균형을 맞춰 보세요.</span>
+          </a>
+
+          <a class="garden-card" href="#mandala" style="--accent:#dccbd8; --accent-soft:#f0e7ee; --accent-ink:#75566b">
+            <span class="garden-card__emoji" aria-hidden="true">🎨</span>
+            <span class="garden-card__title">색칠 만다라</span>
+            <span class="garden-card__sub">Mandala Coloring</span>
+            <span class="garden-card__desc">마음이 가는 색으로 한 조각씩 채워 보세요.</span>
+          </a>
+
+          <a class="garden-card" href="#hue" style="--accent:#d8dfc4; --accent-soft:#eef2e3; --accent-ink:#5b6b45">
+            <span class="garden-card__emoji" aria-hidden="true">🌈</span>
+            <span class="garden-card__title">색감 퍼즐</span>
+            <span class="garden-card__sub">Hue Harmony</span>
+            <span class="garden-card__desc">두 끝 색 사이를 부드럽게 이어 보세요.</span>
+          </a>
+
+          <a class="garden-card" href="#memory" style="--accent:#c9d8dc; --accent-soft:#e7f0f1; --accent-ink:#4b6a72">
+            <span class="garden-card__emoji" aria-hidden="true">🌙</span>
+            <span class="garden-card__title">조용한 짝맞추기</span>
+            <span class="garden-card__sub">Calm Memory</span>
+            <span class="garden-card__desc">같은 그림 두 장을 찾아 뒤집어 보세요.</span>
+          </a>
+
+          <a class="garden-card" href="#release" style="--accent:#e7d6c6; --accent-soft:#f6ece2; --accent-ink:#7b5b46">
+            <span class="garden-card__emoji" aria-hidden="true">🍃</span>
+            <span class="garden-card__title">마음 비우기</span>
+            <span class="garden-card__sub">Let It Go</span>
+            <span class="garden-card__desc">마음에 걸리는 것을 적고 흘려보내요.</span>
+          </a>
+
+          <a class="garden-card" href="#breath" style="--accent:#cfdccb; --accent-soft:#eaf1e6; --accent-ink:#4f6650">
+            <span class="garden-card__emoji" aria-hidden="true">🫧</span>
+            <span class="garden-card__title">숨 고르기</span>
+            <span class="garden-card__sub">Breathe 4·4·6</span>
+            <span class="garden-card__desc">4초 들이쉬고, 4초 멈추고, 6초 내쉬어요.</span>
+          </a>
+        </div>
+
+        <p class="home__note">모든 놀이에는 타이머도, 점수도, 알림도 없어요.</p>
+      </section>
+
+      <!-- ============ 모래 정원 ============ -->
+      <section class="view" id="view-sand" data-view="sand" tabindex="-1" hidden>
+        <a class="back-link" href="#/">← 쉼터로 돌아가기</a>
+        <div class="activity">
+          <header class="activity__head">
+            <h2 class="activity__title">모래 정원 <span class="activity__sub">Zen Sand Garden</span></h2>
+            <p class="activity__desc">갈퀴로 모래를 긁어 무늬를 만들고, 조약돌을 하나씩 놓아 보세요. 마음에 드는 곳에 두면 돼요.</p>
+          </header>
+
+          <div class="activity__tools">
+            <div class="tool-group" role="group" aria-label="도구 고르기">
+              <button class="tool is-active" id="sandToolRake" data-tool="rake" type="button" aria-pressed="true">갈퀴</button>
+              <button class="tool" id="sandToolStone" data-tool="stone" type="button" aria-pressed="false">조약돌</button>
+            </div>
+            <button class="ghost-btn small" id="sandReset" type="button">정원 비우기</button>
+          </div>
+
+          <canvas id="sandCanvas" class="stage stage--sand" aria-label="모래 정원. 갈퀴로 긁거나 조약돌을 놓을 수 있습니다."></canvas>
+          <p class="status-message" id="sandStatus" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- ============ 빗소리 창가 ============ -->
+      <section class="view" id="view-rain" data-view="rain" tabindex="-1" hidden>
+        <a class="back-link" href="#/">← 쉼터로 돌아가기</a>
+        <div class="activity">
+          <header class="activity__head">
+            <h2 class="activity__title">빗소리 창가 <span class="activity__sub">Rainy Window</span></h2>
+            <p class="activity__desc">창에 낀 김을 손끝으로 문질러 지워 보세요. 지나가는 불빛과 비를 천천히 바라보세요.</p>
+          </header>
+
+          <div class="activity__tools">
+            <button class="ghost-btn small" id="rainSoundBtn" type="button">빗소리 켜기</button>
+            <button class="ghost-btn small" id="rainReset" type="button">김 서리 다시 덮기</button>
+          </div>
+
+          <canvas id="rainCanvas" class="stage stage--rain" aria-label="비 내리는 저녁 창가. 손가락으로 김을 지울 수 있습니다."></canvas>
+          <p class="status-message" id="rainStatus" role="status" aria-live="polite">창을 문지르면 바깥 풍경이 보여요.</p>
+        </div>
+      </section>
+
+      <!-- ============ 실타래 풀기 ============ -->
+      <section class="view" id="view-untangle" data-view="untangle" tabindex="-1" hidden>
+        <a class="back-link" href="#/">← 쉼터로 돌아가기</a>
+        <div class="activity">
+          <header class="activity__head">
+            <h2 class="activity__title">실타래 풀기 <span class="activity__sub">Untangle</span></h2>
+            <p class="activity__desc">점을 잡아 끌어 실이 서로 겹치지 않게 펴 보세요. 겹친 곳이 없어지면 한 단계가 끝나요.</p>
+          </header>
+
+          <div class="activity__tools">
+            <span class="chip" id="untangleChip">겹친 곳 0곳</span>
+            <button class="ghost-btn small" id="untangleNext" type="button" hidden>다음 단계</button>
+            <button class="ghost-btn small" id="untangleReset" type="button">다시 섞기</button>
+          </div>
+
+          <canvas id="untangleCanvas" class="stage stage--untangle" aria-label="실타래 퍼즐. 점을 끌어 옮길 수 있습니다."></canvas>
+          <p class="status-message" id="untangleStatus" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- ============ 돌탑 쌓기 ============ -->
+      <section class="view" id="view-stones" data-view="stones" tabindex="-1" hidden>
+        <a class="back-link" href="#/">← 쉼터로 돌아가기</a>
+        <div class="activity">
+          <header class="activity__head">
+            <h2 class="activity__title">돌탑 쌓기 <span class="activity__sub">Stone Stacking</span></h2>
+            <p class="activity__desc">돌을 좌우로 옮겨 놓아 보세요. 균형이 조금 어긋나면 돌이 미끄러져 내려와요. 천천히 하면 돼요.</p>
+          </header>
+
+          <div class="activity__tools">
+            <span class="chip" id="stonesChip">쌓은 돌 0개</span>
+            <button class="ghost-btn small" id="stonesReset" type="button">다시 쌓기</button>
+          </div>
+
+          <canvas id="stonesCanvas" class="stage stage--stones" aria-label="돌탑 쌓기. 손가락을 움직여 돌을 놓습니다."></canvas>
+          <p class="status-message" id="stonesStatus" role="status" aria-live="polite">돌을 옮긴 뒤 손을 떼면 떨어져요.</p>
+        </div>
+      </section>
+
+      <!-- ============ 색칠 만다라 ============ -->
+      <section class="view" id="view-mandala" data-view="mandala" tabindex="-1" hidden>
+        <a class="back-link" href="#/">← 쉼터로 돌아가기</a>
+        <div class="activity">
+          <header class="activity__head">
+            <h2 class="activity__title">색칠 만다라 <span class="activity__sub">Mandala Coloring</span></h2>
+            <p class="activity__desc">아래에서 색을 고르고, 만다라의 조각을 눌러 채워 보세요. 같은 색을 여러 조각에 써도 좋아요.</p>
+          </header>
+
+          <div class="mandala">
+            <svg id="mandalaSvg" class="mandala__art" viewBox="0 0 400 400" role="group" aria-label="색칠할 수 있는 만다라 그림"></svg>
+          </div>
+
+          <div class="palette" id="mandalaPalette" role="group" aria-label="색 고르기"></div>
+          <div class="activity__tools activity__tools--center">
+            <button class="ghost-btn small" id="mandalaClear" type="button">색 지우기</button>
+          </div>
+          <p class="status-message" id="mandalaStatus" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- ============ 색감 퍼즐 ============ -->
+      <section class="view" id="view-hue" data-view="hue" tabindex="-1" hidden>
+        <a class="back-link" href="#/">← 쉼터로 돌아가기</a>
+        <div class="activity">
+          <header class="activity__head">
+            <h2 class="activity__title">색감 퍼즐 <span class="activity__sub">Hue Harmony</span></h2>
+            <p class="activity__desc">양 끝의 두 색 사이를 부드럽게 이어 보세요. 타일을 눌러 자리를 바꾸거나, 끌어다 놓아도 좋아요.</p>
+          </header>
+
+          <div class="hue-hint" id="hueHintBar" aria-hidden="true"></div>
+          <div class="hue-board" id="hueBoard" role="group" aria-label="색 타일 여덟 개, 양 끝은 고정"></div>
+
+          <div class="activity__tools">
+            <button class="ghost-btn small" id="hueHint" type="button">살짝 힌트</button>
+            <button class="ghost-btn small" id="hueReset" type="button">다시 섞기</button>
+          </div>
+
+          <p class="status-message" id="hueStatus" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- ============ 조용한 짝맞추기 ============ -->
+      <section class="view" id="view-memory" data-view="memory" tabindex="-1" hidden>
+        <a class="back-link" href="#/">← 쉼터로 돌아가기</a>
+        <div class="activity activity--centered">
+          <header class="activity__head activity__head--center">
+            <h2 class="activity__title">조용한 짝맞추기 <span class="activity__sub">Calm Memory</span></h2>
+            <p class="activity__desc">같은 그림 두 장을 찾아 뒤집어 보세요. 횟수만 세고, 재촉하지 않아요.</p>
+          </header>
+
+          <div class="memory-meta">
+            <span class="chip" id="memoryMoves">움직임 0번</span>
+            <button class="ghost-btn small" id="memoryReset" type="button">다시 섞기</button>
+          </div>
+
+          <div class="memory-grid" id="memoryGrid" role="group" aria-label="짝맞추기 카드 열여섯 장"></div>
+
+          <p class="status-message" id="memoryStatus" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- ============ 마음 비우기 ============ -->
+      <section class="view" id="view-release" data-view="release" tabindex="-1" hidden>
+        <a class="back-link" href="#/">← 쉼터로 돌아가기</a>
+        <div class="activity">
+          <header class="activity__head">
+            <h2 class="activity__title">마음 비우기 <span class="activity__sub">Let It Go</span></h2>
+            <p class="activity__desc">지금 마음에 걸리는 것을 적어 보세요. 흘려보내면 잠시 떠올랐다가 조용히 사라져요. 적은 글은 어디에도 남지 않아요.</p>
+          </header>
+
+          <div class="release-stage" id="releaseStage">
+            <p class="release-empty" id="releaseEmpty">적은 마음이 이곳에서 잠시 머물다 흘러가요.</p>
+          </div>
+
+          <div class="release-input">
+            <label class="visually-hidden" for="releaseInput">지금 마음에 걸리는 것</label>
+            <textarea id="releaseInput" class="release-textarea" maxlength="120" rows="3" placeholder="예: 오늘 하루가 조금 버거웠어요."></textarea>
+            <div class="release-actions">
+              <span class="release-count" id="releaseCount">0 / 120</span>
+              <button id="releaseBtn" class="primary-btn" type="button" disabled>흘려보내기</button>
+            </div>
+          </div>
+
+          <p class="status-message release-message" id="releaseMessage" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- ============ 숨 고르기 ============ -->
+      <section class="view" id="view-breath" data-view="breath" tabindex="-1" hidden>
+        <a class="back-link" href="#/">← 쉼터로 돌아가기</a>
+        <div class="activity activity--centered">
+          <header class="activity__head activity__head--center">
+            <h2 class="activity__title">숨 고르기 <span class="activity__sub">Breathe 4 · 4 · 6</span></h2>
+            <p class="activity__desc">4초 들이쉬고, 4초 멈추고, 6초 내쉬어요. 세 번만 이어도 마음이 조금 가라앉아요.</p>
+          </header>
+
+          <div class="breath-wrap">
+            <div class="breath-circle" id="breathCircle">
+              <span id="breathPhase">천천히, 편안하게</span>
+            </div>
+          </div>
+
+          <p class="breath-cycle" id="breathCycle" role="status" aria-live="polite"></p>
+
+          <div class="activity__tools activity__tools--center">
+            <button id="breathStart" class="primary-btn" type="button">시작</button>
+            <button id="breathStop" class="ghost-btn" type="button" hidden>그만하기</button>
+          </div>
+
+          <p class="breath-note">눈을 감고 해도 좋아요. 숨이 편안해지는 만큼만 이어 가세요.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p class="footer-brand">kumbimind.com <span aria-hidden="true">·</span> 마음 쉼터</p>
+      <p>타이머도, 점수도, 알림도 없어요. 오늘은 여기까지 해도 괜찮아요.</p>
+      <p class="footer-care">마음이 많이 무거울 때는 곁에 있는 사람이나 전문 상담에 이야기해 보세요.<br>자살예방상담 <a href="tel:109">109</a> · 정신건강상담 <a href="tel:15770199">1577-0199</a></p>
+    </footer>
+  </div>
+
+  <p class="visually-hidden" id="soundStatus" role="status" aria-live="polite"></p>
+  <noscript><p class="noscript">이 쉼터의 놀이는 자바스크립트가 있어야 움직여요. 브라우저 설정에서 자바스크립트를 켜 주세요.</p></noscript>
+
+  <script src="app.js"></script>
+</body>
+</html>
