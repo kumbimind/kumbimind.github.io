@@ -1347,6 +1347,7 @@
     var statusEl = null;
     var resetBtn = null;
     var soundBtn = null;
+    var rainOn = false;
 
     function size(force) {
       if (!canvas) return;
@@ -1598,9 +1599,10 @@
     }
 
     function updateSoundUI() {
-      if (soundBtn) soundBtn.textContent = Sound.isEnabled() ? 'Rain sound off' : 'Rain sound on';
+      var on = Sound.isEnabled() && rainOn;
+      if (soundBtn) soundBtn.textContent = on ? 'Rain sound off' : 'Rain sound on';
       if (!active) return;
-      if (Sound.isEnabled()) Sound.rainStart();
+      if (on) Sound.rainStart();
       else Sound.rainStop();
     }
 
@@ -1626,8 +1628,18 @@
 
       if (soundBtn) {
         soundBtn.addEventListener('click', function () {
-          Sound.setEnabled(!Sound.isEnabled());
-          setSoundUI(Sound.isEnabled());
+          // The rain keeps its own switch, so turning it off leaves the
+          // rest of the sound (and the home music) as it is.
+          if (rainOn) {
+            rainOn = false;
+          } else {
+            rainOn = true;
+            if (!Sound.isEnabled()) {
+              Sound.setEnabled(true);
+              setSoundUI(true);
+            }
+          }
+          updateSoundUI();
         });
       }
 
@@ -1641,6 +1653,7 @@
 
     function enter() {
       active = true;
+      if (!Sound.isEnabled()) rainOn = false;
       size(false);
       draw();
       startLoop();
