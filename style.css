@@ -350,6 +350,12 @@ button {
   display: none;
 }
 
+/* Author rules such as .ghost-btn { display: inline-flex } would otherwise win
+   over the hidden attribute, so buttons meant to appear later showed at once. */
+[hidden] {
+  display: none !important;
+}
+
 .view.is-active {
   display: block;
   animation: viewIn 0.55s var(--ease) both;

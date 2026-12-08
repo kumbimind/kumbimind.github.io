@@ -2324,7 +2324,7 @@
       eraser.type = 'button';
       eraser.className = 'swatch swatch--erase';
       eraser.setAttribute('data-color', 'erase');
-      eraser.setAttribute('aria-label', 'Clear the color');
+      eraser.setAttribute('aria-label', 'Eraser');
       eraser.setAttribute('aria-pressed', 'false');
       eraser.addEventListener('click', function () { setColor('erase', eraser); });
       paletteEl.appendChild(eraser);
