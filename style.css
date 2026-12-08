@@ -6,9 +6,11 @@
 /* ---------- Fonts ----------
    Lora (warm, low-contrast serif) for titles and quiet text,
    Nunito (soft, rounded humanist sans) for reading and UI.
-   Both are local Latin-subset variable fonts, 400–700, so the page
-   asks no other host for anything. Korean falls through to the
-   fallbacks below.
+   Both are local Latin-subset variable fonts (weight 400–700), so the
+   page asks no other host for anything.  .woff rather than .woff2
+   because the mini-app's folder carries .woff only: one file per
+   family, and both the site and the mini-app read the same one.
+   Korean falls through to the fallbacks below.
    ------------------------------------------------------------ */
 
 @font-face {
@@ -16,7 +18,7 @@
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
-  src: url("fonts/lora-latin.woff2") format("woff2");
+  src: url("fonts/lora-latin.woff") format("woff");
 }
 
 @font-face {
@@ -24,7 +26,7 @@
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
-  src: url("fonts/nunito-latin.woff2") format("woff2");
+  src: url("fonts/nunito-latin.woff") format("woff");
 }
 
 :root {
