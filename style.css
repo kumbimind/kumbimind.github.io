@@ -1178,6 +1178,11 @@ button {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  /* Two columns on a phone: keep even the longest card title on one line. */
+  .garden-card__title {
+    font-size: 1rem;
+  }
+
   .garden-card__desc {
     display: none;
   }
