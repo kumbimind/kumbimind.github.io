@@ -83,11 +83,11 @@
      --------------------------------------------------------- */
   var Sound = (function () {
     var PREF_KEY = 'kumbi.sound';
-    // The track file is already quiet (its own level is about 0.35 of a
-    // normal mix) because the phone's web view ignores an audio element's
-    // volume. This number is the gentle ceiling for the browsers that
-    // do honour it.
-    var HOME_VOLUME = 0.9;
+    // The track file is a clean master with about 4 dB of headroom and its
+    // own fade in and out, so it needs no help from us. The phone's web view
+    // ignores an audio element's volume and plays the file at its own level;
+    // this number is the gentle ceiling for the browsers that do honour it.
+    var HOME_VOLUME = 0.75;
     var ctx = null;
     var master = null;
     var enabled = true;
@@ -99,7 +99,6 @@
     var rainGain = null;
     var listeners = [];
     var homeAudio = null;
-    var homeFade = null;
     var homeWanted = true;
 
     function readPref() {
@@ -150,59 +149,29 @@
       return homeAudio;
     }
 
-    function stopFade() {
-      if (homeFade) {
-        window.clearInterval(homeFade);
-        homeFade = null;
-      }
-    }
-
-    function fadeHome(to, ms) {
-      stopFade();
-      var el = homeEl();
-      var from = el.volume;
-      var steps = Math.max(1, Math.round(ms / 60));
-      var i = 0;
-      homeFade = window.setInterval(function () {
-        i++;
-        var v = from + (to - from) * (i / steps);
-        el.volume = Math.max(0, Math.min(1, v));
-        if (i >= steps) {
-          el.volume = to;
-          stopFade();
-        }
-      }, 60);
-    }
-
+    // The file itself fades in and out, so the element's volume is set once
+    // and then left alone. Walking el.volume up in a timer every 60 ms makes
+    // the phone's web view crackle (zipper noise), which is the very thing
+    // the file's own fades are here to spare us.
     function homePlay() {
       if (!enabled || !homeWanted) return;
       var el = homeEl();
-      if (!el.paused && !el.ended) {
-        if (el.volume < HOME_VOLUME) fadeHome(HOME_VOLUME, 700);
-        return;
-      }
-      el.volume = 0;
+      el.volume = HOME_VOLUME;
+      if (!el.paused && !el.ended) return;
       var start;
       try {
         start = el.play();
       } catch (err) {
         return;
       }
-      if (!start || !start.then) {
-        fadeHome(HOME_VOLUME, 1400);
-        return;
+      if (start && start.catch) {
+        start.catch(function () {
+          // Held back until the listener touches the screen; that tap tries again.
+        });
       }
-      start.then(function () {
-        if (!enabled || !homeWanted) return;
-        fadeHome(HOME_VOLUME, el.currentTime > 0.2 ? 900 : 2000);
-      }).catch(function () {
-        // Held back until the listener touches the screen; that tap tries again.
-        stopFade();
-      });
     }
 
     function homeStop() {
-      stopFade();
       if (!homeAudio) return;
       try {
         homeAudio.pause();
