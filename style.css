@@ -419,6 +419,50 @@ button {
   color: var(--ink-soft);
 }
 
+/* ---------- The quiet nudge for the home music ----------
+   Shown only while sound is on but the browser is still holding the
+   ambient track back, waiting for one touch of the screen. Small and
+   still, so it sits beside the lede rather than asking for attention. */
+
+.music-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 6px 15px 6px 12px;
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 0.775rem;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  color: #556b49;
+  background: rgba(228, 235, 218, 0.62);
+  border: 1px solid rgba(107, 131, 96, 0.28);
+  box-shadow: var(--shadow-sm);
+  pointer-events: none;
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+}
+
+.music-hint.is-hiding {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+.music-hint__note {
+  font-family: var(--serif);
+  font-size: 0.98em;
+  line-height: 1;
+  opacity: 0.8;
+  animation: hintNote 3.4s var(--ease) infinite;
+}
+
+@keyframes hintNote {
+  0%, 100% { opacity: 0.5; transform: translateY(0); }
+  50%      { opacity: 0.92; transform: translateY(-1px); }
+}
+
 .garden-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
@@ -1207,8 +1251,13 @@ button {
   .card__inner,
   .release-card,
   .release-empty,
-  .breath-circle {
+  .breath-circle,
+  .music-hint {
     transition-duration: 0.01s;
+  }
+
+  .music-hint__note {
+    animation: none;
   }
 
   .release-card {

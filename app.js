@@ -488,6 +488,75 @@
   }
 
   /* ---------------------------------------------------------
+     The quiet nudge for the home music
+     Shown on the home screen alone, and only while sound is on but the
+     browser is still holding the ambient track back. The first touch of
+     the screen starts it, and the nudge fades away by itself.
+     --------------------------------------------------------- */
+  var MusicHint = (function () {
+    var el = null;
+    var showTimer = null;
+    var hideTimer = null;
+    var ready = false;
+
+    function shouldShow() {
+      return ready && Sound.isEnabled() && currentView === 'home' && !Sound.isHomePlaying();
+    }
+
+    function show() {
+      if (!el) return;
+      window.clearTimeout(hideTimer);
+      hideTimer = null;
+      if (!el.hidden && !el.classList.contains('is-hiding')) return;
+      el.classList.add('is-hiding');
+      el.hidden = false;
+      void el.offsetWidth;
+      window.requestAnimationFrame(function () {
+        if (el && !el.hidden) el.classList.remove('is-hiding');
+      });
+    }
+
+    function hide() {
+      if (!el || el.hidden) return;
+      el.classList.add('is-hiding');
+      window.clearTimeout(hideTimer);
+      hideTimer = window.setTimeout(function () {
+        el.hidden = true;
+        el.classList.remove('is-hiding');
+      }, reduceMotion ? 0 : 480);
+    }
+
+    // Let a moment pass first: where the browser does allow autoplay the
+    // music is already going, and the nudge never appears at all.
+    function sync() {
+      window.clearTimeout(showTimer);
+      showTimer = null;
+      if (!shouldShow()) {
+        hide();
+        return;
+      }
+      showTimer = window.setTimeout(function () {
+        if (shouldShow()) show();
+      }, 900);
+    }
+
+    function init() {
+      el = $('#musicHint');
+      ready = true;
+      var audio = document.getElementById('homeMusic');
+      if (audio) {
+        audio.addEventListener('playing', sync);
+        audio.addEventListener('pause', sync);
+        audio.addEventListener('ended', sync);
+      }
+      Sound.onChange(sync);
+      sync();
+    }
+
+    return { init: init, sync: sync };
+  })();
+
+  /* ---------------------------------------------------------
      Hue Harmony
      --------------------------------------------------------- */
   var Hue = (function () {
@@ -2576,6 +2645,8 @@
     currentView = name;
     // The home music sounds on the home screen only.
     Sound.onViewChange(name);
+    // Away from the home screen the nudge goes with it.
+    MusicHint.sync();
     var mod = views[name];
     if (mod.enter) mod.enter();
     entered[name] = true;
@@ -2604,6 +2675,7 @@
 
   function init() {
     initSoundUI();
+    MusicHint.init();
 
     Hue.init();
     Memory.init();
