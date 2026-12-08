@@ -75,12 +75,22 @@
   }
 
   /* ---------------------------------------------------------
-     Sound — off by default. When turned on, a very soft tone and a chime.
+     Sound — one setting for the whole place.
+     A quiet ambient track belongs to the home screen, played through an
+     <audio> element so the phone's web view can hear it too. The other
+     screens keep their own soft chimes. The track sounds on the home
+     screen only; anywhere else it is paused at once.
      --------------------------------------------------------- */
   var Sound = (function () {
+    var PREF_KEY = 'kumbi.sound';
+    // The track file is already quiet (its own level is about 0.35 of a
+    // normal mix) because the phone's web view ignores an audio element's
+    // volume. This number is the gentle ceiling for the browsers that
+    // do honour it.
+    var HOME_VOLUME = 0.9;
     var ctx = null;
     var master = null;
-    var enabled = false;
+    var enabled = true;
     var padStarted = false;
     var padGain = null;
     var breathOsc = null;
@@ -88,6 +98,20 @@
     var rainSrc = null;
     var rainGain = null;
     var listeners = [];
+    var homeAudio = null;
+    var homeFade = null;
+    var homeWanted = true;
+
+    function readPref() {
+      try { return window.localStorage.getItem(PREF_KEY); } catch (err) { return null; }
+    }
+
+    function writePref(value) {
+      try { window.localStorage.setItem(PREF_KEY, value); } catch (err) { /* ignore */ }
+    }
+
+    // Sound starts on, and stays off once the listener has turned it off.
+    enabled = readPref() !== 'off';
 
     function ensure() {
       var AC = window.AudioContext || window.webkitAudioContext;
@@ -106,6 +130,98 @@
         try { ctx.resume(); } catch (err2) { /* ignore */ }
       }
       return ctx;
+    }
+
+    /* --- the home screen's ambient track (an <audio> element) --- */
+
+    function homeEl() {
+      if (homeAudio) return homeAudio;
+      homeAudio = document.getElementById('homeMusic');
+      if (!homeAudio) {
+        homeAudio = document.createElement('audio');
+        homeAudio.id = 'homeMusic';
+        homeAudio.src = 'audio/home-ambient.mp3';
+        homeAudio.preload = 'auto';
+        homeAudio.setAttribute('playsinline', '');
+        homeAudio.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(homeAudio);
+      }
+      homeAudio.loop = true;
+      return homeAudio;
+    }
+
+    function stopFade() {
+      if (homeFade) {
+        window.clearInterval(homeFade);
+        homeFade = null;
+      }
+    }
+
+    function fadeHome(to, ms) {
+      stopFade();
+      var el = homeEl();
+      var from = el.volume;
+      var steps = Math.max(1, Math.round(ms / 60));
+      var i = 0;
+      homeFade = window.setInterval(function () {
+        i++;
+        var v = from + (to - from) * (i / steps);
+        el.volume = Math.max(0, Math.min(1, v));
+        if (i >= steps) {
+          el.volume = to;
+          stopFade();
+        }
+      }, 60);
+    }
+
+    function homePlay() {
+      if (!enabled || !homeWanted) return;
+      var el = homeEl();
+      if (!el.paused && !el.ended) {
+        if (el.volume < HOME_VOLUME) fadeHome(HOME_VOLUME, 700);
+        return;
+      }
+      el.volume = 0;
+      var start;
+      try {
+        start = el.play();
+      } catch (err) {
+        return;
+      }
+      if (!start || !start.then) {
+        fadeHome(HOME_VOLUME, 1400);
+        return;
+      }
+      start.then(function () {
+        if (!enabled || !homeWanted) return;
+        fadeHome(HOME_VOLUME, el.currentTime > 0.2 ? 900 : 2000);
+      }).catch(function () {
+        // Held back until the listener touches the screen; that tap tries again.
+        stopFade();
+      });
+    }
+
+    function homeStop() {
+      stopFade();
+      if (!homeAudio) return;
+      try {
+        homeAudio.pause();
+        homeAudio.volume = 0;
+      } catch (err) { /* ignore */ }
+    }
+
+    function isHomePlaying() {
+      return !!homeAudio && !homeAudio.paused && !homeAudio.ended;
+    }
+
+    // Called by the router: the ambient track belongs to the home screen alone.
+    function onViewChange(name) {
+      homeWanted = name === 'home';
+      if (homeWanted) {
+        if (enabled) homePlay();
+      } else {
+        homeStop();
+      }
     }
 
     function buildPad() {
@@ -146,23 +262,28 @@
     }
 
     function setEnabled(next) {
-      var c = ensure();
-      if (!c) {
-        enabled = false;
-        return false;
-      }
       enabled = !!next;
       if (enabled) {
-        master.gain.cancelScheduledValues(c.currentTime);
-        master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), c.currentTime);
-        master.gain.linearRampToValueAtTime(0.9, c.currentTime + 1.1);
+        // The chimes need an AudioContext; the phone's web view may not have
+        // one, and the music still plays through the <audio> element.
+        if (!ctx) ensure();
+        if (ctx && master) {
+          master.gain.cancelScheduledValues(ctx.currentTime);
+          master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), ctx.currentTime);
+          master.gain.linearRampToValueAtTime(0.9, ctx.currentTime + 1.1);
+        }
+        if (homeWanted) homePlay();
       } else {
-        master.gain.cancelScheduledValues(c.currentTime);
-        master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), c.currentTime);
-        master.gain.linearRampToValueAtTime(0.0001, c.currentTime + 0.6);
+        if (ctx && master) {
+          master.gain.cancelScheduledValues(ctx.currentTime);
+          master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), ctx.currentTime);
+          master.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.6);
+        }
+        homeStop();
         rainStop();
         breathStop(true);
       }
+      writePref(enabled ? 'on' : 'off');
       for (var i = 0; i < listeners.length; i++) listeners[i](enabled);
       return enabled;
     }
@@ -306,6 +427,9 @@
       breathStart: breathStart,
       breathPhase: breathPhase,
       breathStop: breathStop,
+      onViewChange: onViewChange,
+      resumeHome: homePlay,
+      isHomePlaying: isHomePlaying,
       onChange: function (fn) { if (typeof fn === 'function') listeners.push(fn); }
     };
   })();
@@ -321,19 +445,46 @@
     setText($('#soundStatus'), on ? 'Sound is on.' : 'Sound is off.');
   }
 
-  function initSoundUI() {
-    var btn = $('#soundToggle');
-    if (!btn) return;
-    setSoundUI(false);
-    btn.addEventListener('click', function () {
-      var supported = !!(window.AudioContext || window.webkitAudioContext);
-      if (!supported) {
-        setText($('#soundStatus'), 'Sound can’t be turned on in this browser.');
+  // Browsers hold audio back until the listener touches the page, so the
+  // first tap anywhere quietly starts the home music.
+  function listenForFirstSound() {
+    var types = ['pointerdown', 'touchstart', 'keydown', 'click'];
+    function stop() {
+      for (var i = 0; i < types.length; i++) {
+        document.removeEventListener(types[i], onGesture, true);
+      }
+    }
+    function onGesture(ev) {
+      var t = ev && ev.target;
+      if (t && t.closest && t.closest('#soundToggle, #rainSoundBtn')) return;
+      if (!Sound.isEnabled()) {
+        stop();
         return;
       }
-      var on = Sound.setEnabled(!Sound.isEnabled());
-      setSoundUI(on);
-    });
+      Sound.resumeHome();
+      window.setTimeout(function () {
+        if (Sound.isHomePlaying() || !Sound.isEnabled()) stop();
+      }, 1200);
+    }
+    for (var i = 0; i < types.length; i++) {
+      document.addEventListener(types[i], onGesture, true);
+    }
+  }
+
+  function initSoundUI() {
+    var btn = $('#soundToggle');
+    if (btn) {
+      btn.addEventListener('click', function () {
+        var on = Sound.setEnabled(!Sound.isEnabled());
+        setSoundUI(on);
+      });
+    }
+    setSoundUI(Sound.isEnabled());
+    if (Sound.isEnabled()) {
+      // Try straight away; if the browser refuses, the first tap starts it.
+      Sound.resumeHome();
+      listenForFirstSound();
+    }
   }
 
   /* ---------------------------------------------------------
@@ -1475,10 +1626,6 @@
 
       if (soundBtn) {
         soundBtn.addEventListener('click', function () {
-          if (!(window.AudioContext || window.webkitAudioContext)) {
-            setText(statusEl, 'Sound can’t be turned on in this browser.');
-            return;
-          }
           Sound.setEnabled(!Sound.isEnabled());
           setSoundUI(Sound.isEnabled());
         });
@@ -2414,6 +2561,8 @@
     }
 
     currentView = name;
+    // The home music sounds on the home screen only.
+    Sound.onViewChange(name);
     var mod = views[name];
     if (mod.enter) mod.enter();
     entered[name] = true;
