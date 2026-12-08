@@ -156,7 +156,7 @@
     function homePlay() {
       if (!enabled || !homeWanted) return;
       var el = homeEl();
-      el.volume = HOME_VOLUME;
+      if (el.volume !== HOME_VOLUME) el.volume = HOME_VOLUME;
       if (!el.paused && !el.ended) return;
       var start;
       try {
@@ -171,11 +171,12 @@
       }
     }
 
+    // Pausing is what silences the track — the element's volume is never
+    // touched again after the first tap, so no jump in it can crackle.
     function homeStop() {
       if (!homeAudio) return;
       try {
         homeAudio.pause();
-        homeAudio.volume = 0;
       } catch (err) { /* ignore */ }
     }
 
