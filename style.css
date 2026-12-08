@@ -1,6 +1,6 @@
 /* =========================================================
-   Kumbi · 마음 쉼터  —  style.css
-   따뜻하고 조용한 정적 사이트. 외부 의존성 없음.
+   Kumbi · Mind Sanctuary  —  style.css
+   A warm, quiet static site. No outside dependencies.
    ========================================================= */
 
 :root {
@@ -103,7 +103,7 @@ button {
   box-shadow: var(--shadow-sm);
 }
 
-/* ---------- 배경에 떠다니는 작은 빛 ---------- */
+/* ---------- Small lights drifting in the background ---------- */
 
 .atmosphere {
   position: fixed;
@@ -134,7 +134,7 @@ button {
   100% { transform: translate3d(0, 0, 0) scale(1); }
 }
 
-/* ---------- 전체 틀 ---------- */
+/* ---------- Overall frame ---------- */
 
 .shell {
   position: relative;
@@ -144,7 +144,7 @@ button {
   padding: clamp(20px, 4.6vw, 46px) clamp(16px, 4vw, 36px) 40px;
 }
 
-/* ---------- 머리말 ---------- */
+/* ---------- Header ---------- */
 
 .site-header {
   display: flex;
@@ -208,7 +208,7 @@ button {
   gap: 10px;
 }
 
-/* ---------- 버튼 ---------- */
+/* ---------- Buttons ---------- */
 
 .icon-btn {
   display: grid;
@@ -340,7 +340,7 @@ button {
   border: 1px solid var(--line);
 }
 
-/* ---------- 홈 ---------- */
+/* ---------- Home ---------- */
 
 .view {
   display: none;
@@ -467,7 +467,7 @@ button {
   color: var(--ink-faint);
 }
 
-/* ---------- 활동 화면 ---------- */
+/* ---------- Activity screens ---------- */
 
 .back-link {
   display: inline-flex;
@@ -590,7 +590,7 @@ button {
   color: var(--sage-deep);
 }
 
-/* ---------- 캔버스 공통 ---------- */
+/* ---------- Canvases, shared ---------- */
 
 .stage {
   display: block;
@@ -628,7 +628,7 @@ button {
   background: linear-gradient(180deg, #f8f3e9, #efe6d5);
 }
 
-/* ---------- 색감 퍼즐 ---------- */
+/* ---------- Hue Harmony ---------- */
 
 .hue-hint {
   height: 10px;
@@ -725,7 +725,7 @@ button {
   50%      { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 0 18px 2px rgba(255, 248, 226, 0.65); }
 }
 
-/* ---------- 조용한 짝맞추기 ---------- */
+/* ---------- Calm Memory ---------- */
 
 .memory-meta {
   display: flex;
@@ -817,7 +817,7 @@ button {
   100% { transform: scale(1); }
 }
 
-/* ---------- 마음 비우기 ---------- */
+/* ---------- Let It Go ---------- */
 
 .release-stage {
   position: relative;
@@ -938,7 +938,7 @@ button {
   opacity: 1;
 }
 
-/* ---------- 숨 고르기 ---------- */
+/* ---------- Breathe ---------- */
 
 .breath-wrap {
   display: grid;
@@ -982,7 +982,7 @@ button {
   color: var(--ink-faint);
 }
 
-/* ---------- 색칠 만다라 ---------- */
+/* ---------- Mandala Coloring ---------- */
 
 .mandala {
   display: grid;
@@ -1050,7 +1050,7 @@ button {
     #efe9dd;
 }
 
-/* ---------- 바닥글 ---------- */
+/* ---------- Footer ---------- */
 
 .site-footer {
   margin-top: clamp(24px, 4.2vw, 44px);
@@ -1078,7 +1078,7 @@ button {
   color: var(--ink-faint);
 }
 
-/* ---------- 화면 크기 ---------- */
+/* ---------- Screen sizes ---------- */
 
 @media (max-width: 720px) {
   .brand__leaf {
@@ -1142,7 +1142,7 @@ button {
   }
 }
 
-/* ---------- 움직임 최소화 ---------- */
+/* ---------- Less motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   html {

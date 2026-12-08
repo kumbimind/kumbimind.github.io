@@ -1,13 +1,13 @@
 /* =========================================================
-   Kumbi · 마음 쉼터  —  app.js
-   외부 라이브러리 없이 동작하는 조용한 놀이들.
+   Kumbi · Mind Sanctuary  —  app.js
+   Quiet little plays that run with no outside libraries.
    ========================================================= */
 
 (function () {
   'use strict';
 
   /* ---------------------------------------------------------
-     작은 도구들
+     Small helpers
      --------------------------------------------------------- */
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) {
@@ -70,12 +70,12 @@
   function capture(ev) {
     var el = ev.currentTarget;
     if (el && el.setPointerCapture) {
-      try { el.setPointerCapture(ev.pointerId); } catch (err) { /* 무시 */ }
+      try { el.setPointerCapture(ev.pointerId); } catch (err) { /* ignore */ }
     }
   }
 
   /* ---------------------------------------------------------
-     소리 — 기본은 꺼짐. 켜면 아주 약한 이완음과 종소리.
+     Sound — off by default. When turned on, a very soft tone and a chime.
      --------------------------------------------------------- */
   var Sound = (function () {
     var ctx = null;
@@ -103,7 +103,7 @@
         master.connect(ctx.destination);
       }
       if (ctx.state === 'suspended' && ctx.resume) {
-        try { ctx.resume(); } catch (err2) { /* 무시 */ }
+        try { ctx.resume(); } catch (err2) { /* ignore */ }
       }
       return ctx;
     }
@@ -240,7 +240,7 @@
         g.gain.setValueAtTime(Math.max(g.gain.value, 0.0001), t);
         g.gain.linearRampToValueAtTime(0.0001, t + 1.1);
         src.stop(t + 1.3);
-      } catch (err) { /* 이미 멈춤 */ }
+      } catch (err) { /* already stopped */ }
     }
 
     function breathStart() {
@@ -294,7 +294,7 @@
         g.gain.setValueAtTime(Math.max(g.gain.value, 0.0001), t);
         g.gain.linearRampToValueAtTime(0.0001, t + fade);
         osc.stop(t + fade + 0.06);
-      } catch (err) { /* 무시 */ }
+      } catch (err) { /* ignore */ }
     }
 
     return {
@@ -315,10 +315,10 @@
     if (btn) {
       btn.classList.toggle('is-on', on);
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      btn.setAttribute('aria-label', on ? '소리 끄기' : '소리 켜기');
-      btn.setAttribute('title', on ? '소리 끄기' : '소리 켜기');
+      btn.setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on');
+      btn.setAttribute('title', on ? 'Turn sound off' : 'Turn sound on');
     }
-    setText($('#soundStatus'), on ? '소리를 켰어요.' : '소리를 껐어요.');
+    setText($('#soundStatus'), on ? 'Sound is on.' : 'Sound is off.');
   }
 
   function initSoundUI() {
@@ -328,7 +328,7 @@
     btn.addEventListener('click', function () {
       var supported = !!(window.AudioContext || window.webkitAudioContext);
       if (!supported) {
-        setText($('#soundStatus'), '이 브라우저에서는 소리를 켤 수 없어요.');
+        setText($('#soundStatus'), 'Sound can’t be turned on in this browser.');
         return;
       }
       var on = Sound.setEnabled(!Sound.isEnabled());
@@ -337,7 +337,7 @@
   }
 
   /* ---------------------------------------------------------
-     색감 퍼즐
+     Hue Harmony
      --------------------------------------------------------- */
   var Hue = (function () {
     var SLOTS = 8;
@@ -377,11 +377,11 @@
         if (i === 0 || i === SLOTS - 1) {
           tile.classList.add('tile--fixed');
           tile.setAttribute('role', 'img');
-          tile.setAttribute('aria-label', i === 0 ? '시작 색, 고정된 타일' : '끝 색, 고정된 타일');
+          tile.setAttribute('aria-label', i === 0 ? 'Starting color, a fixed tile' : 'Ending color, a fixed tile');
         } else {
           tile.setAttribute('role', 'button');
           tile.setAttribute('tabindex', '0');
-          tile.setAttribute('aria-label', '옮길 수 있는 색 타일');
+          tile.setAttribute('aria-label', 'A color tile you can move');
           tile.setAttribute('draggable', 'true');
         }
         board.appendChild(tile);
@@ -442,7 +442,7 @@
       if (solved) return true;
       solved = true;
       board.classList.add('is-solved');
-      setText(statusEl, '색이 제자리를 찾았어요. 마음도 조금 가벼워졌기를 바라요.');
+      setText(statusEl, 'Every color found its place. I hope your mind feels a little lighter too.');
       Sound.chime(523.25, 3, 0.12);
       window.setTimeout(function () { Sound.chime(783.99, 3.2, 0.08); }, 460);
       return true;
@@ -471,7 +471,7 @@
     function showHint() {
       if (!hintBar) return;
       hintBar.classList.add('is-visible');
-      setText(statusEl, '두 끝 색 사이를 이렇게 이어 가면 돼요.');
+      setText(statusEl, 'This is how the two end colors can flow into each other.');
       if (hintTimer) window.clearTimeout(hintTimer);
       hintTimer = window.setTimeout(function () {
         hintBar.classList.remove('is-visible');
@@ -512,7 +512,7 @@
       tile.classList.add('is-dragging');
       if (ev.dataTransfer) {
         ev.dataTransfer.effectAllowed = 'move';
-        try { ev.dataTransfer.setData('text/plain', String(dragFrom)); } catch (err) { /* 무시 */ }
+        try { ev.dataTransfer.setData('text/plain', String(dragFrom)); } catch (err) { /* ignore */ }
       }
     }
 
@@ -522,7 +522,7 @@
         t.classList.remove('is-dragging', 'is-target');
       });
       dragFrom = null;
-      if (ev && ev.preventDefault) { /* 기본 동작 없음 */ }
+      if (ev && ev.preventDefault) { /* no default action to take */ }
     }
 
     function onDragOver(ev) {
@@ -579,7 +579,7 @@
       if (resetBtn) {
         resetBtn.addEventListener('click', function () {
           scramble();
-          setText(statusEl, '다시 섞었어요. 천천히 하셔도 괜찮아요.');
+          setText(statusEl, 'Shuffled again. There’s no need to hurry.');
         });
       }
 
@@ -590,7 +590,7 @@
   })();
 
   /* ---------------------------------------------------------
-     조용한 짝맞추기
+     Calm Memory
      --------------------------------------------------------- */
   var Memory = (function () {
     var SYMBOLS = ['🌿', '🌙', '☁️', '🍵', '🐚', '🕊️', '🌸', '🕯️'];
@@ -604,7 +604,7 @@
     var matched = 0;
 
     function updateMoves() {
-      setText(movesEl, '움직임 ' + moves + '번');
+      setText(movesEl, moves + (moves === 1 ? ' turn' : ' turns'));
     }
 
     function build() {
@@ -630,7 +630,7 @@
         btn.type = 'button';
         btn.className = 'card';
         btn.setAttribute('data-pair', String(item.pair));
-        btn.setAttribute('aria-label', '카드 ' + (index + 1) + ', 뒤집혀 있음');
+        btn.setAttribute('aria-label', 'Card ' + (index + 1) + ', face down');
         btn.innerHTML =
           '<span class="card__inner">' +
           '<span class="card__face card__face--back" aria-hidden="true"></span>' +
@@ -645,7 +645,7 @@
     function flip(btn) {
       if (lock || btn.classList.contains('is-flipped') || btn.classList.contains('is-matched')) return;
       btn.classList.add('is-flipped');
-      btn.setAttribute('aria-label', '카드, ' + btn.querySelector('.card__face--front').textContent);
+      btn.setAttribute('aria-label', 'Card, ' + btn.querySelector('.card__face--front').textContent);
       Sound.chime(720, 0.5, 0.035);
 
       if (!first) {
@@ -664,12 +664,12 @@
         window.setTimeout(function () {
           a.classList.add('is-matched');
           b.classList.add('is-matched');
-          a.setAttribute('aria-label', '짝을 찾은 카드, ' + a.querySelector('.card__face--front').textContent);
-          b.setAttribute('aria-label', '짝을 찾은 카드, ' + b.querySelector('.card__face--front').textContent);
+          a.setAttribute('aria-label', 'Matched card, ' + a.querySelector('.card__face--front').textContent);
+          b.setAttribute('aria-label', 'Matched card, ' + b.querySelector('.card__face--front').textContent);
           matched += 1;
           Sound.chime(659.25, 1.8, 0.085);
           if (matched === SYMBOLS.length) {
-            setText(statusEl, '여덟 쌍이 모두 제자리를 찾았어요. 참 좋아요.');
+            setText(statusEl, 'All eight pairs are in their places. That’s lovely.');
             Sound.chime(783.99, 3, 0.09);
           }
         }, 380);
@@ -680,8 +680,8 @@
         window.setTimeout(function () {
           c.classList.remove('is-flipped');
           d.classList.remove('is-flipped');
-          c.setAttribute('aria-label', '카드, 뒤집혀 있음');
-          d.setAttribute('aria-label', '카드, 뒤집혀 있음');
+          c.setAttribute('aria-label', 'Card, face down');
+          d.setAttribute('aria-label', 'Card, face down');
           first = null;
           second = null;
           lock = false;
@@ -698,7 +698,7 @@
       if (resetBtn) {
         resetBtn.addEventListener('click', function () {
           build();
-          setText(statusEl, '카드를 다시 섞었어요.');
+          setText(statusEl, 'The cards are shuffled again.');
         });
       }
       build();
@@ -708,16 +708,16 @@
   })();
 
   /* ---------------------------------------------------------
-     마음 비우기
+     Let It Go
      --------------------------------------------------------- */
   var Release = (function () {
     var MAX = 120;
     var MESSAGES = [
-      '그 마음은 잠시 바람에 맡겨 두었어요.',
-      '여기까지 애쓰셨어요. 잠깐 쉬어가도 괜찮아요.',
-      '무거운 것을 내려놓은 만큼, 마음에 공간이 생겼어요.',
-      '지금의 마음을 있는 그대로 두어도 괜찮아요.',
-      '보내 준 마음은 조용히 멀어지고 있어요. 당신은 여기 있어요.'
+      'That feeling is resting with the breeze for now.',
+      'You made it this far. It’s all right to rest a moment.',
+      'You set something heavy down, and your mind has a little more room.',
+      'It’s okay to leave this feeling exactly as it is.',
+      'What you sent off is quietly drifting away. You are still here.'
     ];
     var input = null;
     var button = null;
@@ -787,13 +787,13 @@
   })();
 
   /* ---------------------------------------------------------
-     숨 고르기 (4 · 4 · 6)
+     Breathe (4 · 4 · 6)
      --------------------------------------------------------- */
   var Breath = (function () {
     var PHASES = [
-      { key: 'in', label: '들이쉬세요', seconds: 4, scale: 1 },
-      { key: 'hold', label: '잠시 멈추세요', seconds: 4, scale: 1 },
-      { key: 'out', label: '내쉬세요', seconds: 6, scale: 0.62 }
+      { key: 'in', label: 'Breathe in', seconds: 4, scale: 1 },
+      { key: 'hold', label: 'Hold softly', seconds: 4, scale: 1 },
+      { key: 'out', label: 'Breathe out', seconds: 6, scale: 0.62 }
     ];
     var circle = null;
     var phaseEl = null;
@@ -820,7 +820,7 @@
         step = (step + 1) % PHASES.length;
         if (step === 0) {
           cycles += 1;
-          setText(cycleEl, cycles + '번째 호흡이에요.');
+          setText(cycleEl, 'Breath ' + cycles + '.');
         }
         setPhase(PHASES[step]);
         scheduleNext();
@@ -838,7 +838,7 @@
       stopTimer();
       step = 0;
       cycles = 1;
-      setText(cycleEl, '1번째 호흡이에요.');
+      setText(cycleEl, 'Breath 1.');
       if (startBtn) startBtn.hidden = true;
       if (stopBtn) stopBtn.hidden = false;
       Sound.breathStart();
@@ -849,7 +849,7 @@
     function stop() {
       stopTimer();
       Sound.breathStop();
-      setText(phaseEl, '천천히, 편안하게');
+      setText(phaseEl, 'Slowly, gently');
       if (circle) {
         circle.style.transitionDuration = '0.8s';
         circle.style.transform = 'scale(0.72)';
@@ -881,7 +881,7 @@
   })();
 
   /* ---------------------------------------------------------
-     모래 정원
+     Sand Garden
      --------------------------------------------------------- */
   var Sand = (function () {
     var canvas = null;
@@ -1040,8 +1040,8 @@
       }
       if (canvas) canvas.style.cursor = next === 'stone' ? 'pointer' : 'crosshair';
       setText(statusEl, next === 'stone'
-        ? '조약돌을 놓을 곳을 눌러 보세요. 놓인 돌은 끌어 옮길 수 있어요.'
-        : '갈퀴로 모래를 천천히 긁어 보세요.');
+        ? 'Tap where you’d like to set a pebble. A stone already placed can be dragged to move it.'
+        : 'Draw the rake slowly through the sand.');
     }
 
     function rakeSegment(x0, y0, x1, y1) {
@@ -1090,13 +1090,13 @@
 
       if (tool === 'stone') {
         if (stones.length >= MAX_STONES) {
-          setText(statusEl, '돌이 가득 찼어요. 하나를 끌어 옮기거나 정원을 비워 보세요.');
+          setText(statusEl, 'The garden is full. Drag a stone to move it, or clear the garden.');
           return;
         }
         stones.push(createStone(p.x, p.y));
         render();
         Sound.chime(rand(470, 560), 0.9, 0.045);
-        setText(statusEl, '조약돌을 놓았어요. 손끝으로 끌어 옮길 수도 있어요.');
+        setText(statusEl, 'A pebble is set. You can drag it with your fingertip too.');
         return;
       }
 
@@ -1131,7 +1131,7 @@
     function reset() {
       stones = [];
       paintSand();
-      setText(statusEl, '정원을 새로 고았어요. 다시 시작해 보세요.');
+      setText(statusEl, 'The garden is freshly raked. Start again whenever you like.');
     }
 
     function init() {
@@ -1175,7 +1175,7 @@
   })();
 
   /* ---------------------------------------------------------
-     빗소리 창가
+     Rainy Window
      --------------------------------------------------------- */
   var Rain = (function () {
     var canvas = null;
@@ -1423,7 +1423,7 @@
       lastPt = p;
       wipeAt(p.x, p.y);
       capture(ev);
-      setText(statusEl, '문지른 곳부터 바깥 풍경이 보여요.');
+      setText(statusEl, 'The view outside shows through wherever you wipe.');
     }
 
     function onMove(ev) {
@@ -1447,7 +1447,7 @@
     }
 
     function updateSoundUI() {
-      if (soundBtn) soundBtn.textContent = Sound.isEnabled() ? '빗소리 끄기' : '빗소리 켜기';
+      if (soundBtn) soundBtn.textContent = Sound.isEnabled() ? 'Rain sound off' : 'Rain sound on';
       if (!active) return;
       if (Sound.isEnabled()) Sound.rainStart();
       else Sound.rainStop();
@@ -1469,14 +1469,14 @@
       if (resetBtn) {
         resetBtn.addEventListener('click', function () {
           fillFog();
-          setText(statusEl, '김 서리를 다시 덮었어요. 천천히 문질러 보세요.');
+          setText(statusEl, 'The mist is back. Wipe it slowly.');
         });
       }
 
       if (soundBtn) {
         soundBtn.addEventListener('click', function () {
           if (!(window.AudioContext || window.webkitAudioContext)) {
-            setText(statusEl, '이 브라우저에서는 소리를 켤 수 없어요.');
+            setText(statusEl, 'Sound can’t be turned on in this browser.');
             return;
           }
           Sound.setEnabled(!Sound.isEnabled());
@@ -1511,7 +1511,7 @@
   })();
 
   /* ---------------------------------------------------------
-     실타래 풀기
+     Untangle
      --------------------------------------------------------- */
   var Untangle = (function () {
     var LEVELS = [
@@ -1747,11 +1747,11 @@
         ctx.fill();
       }
 
-      setText(chip, '겹친 곳 ' + crossings.length + '곳');
+      setText(chip, crossings.length === 1 ? '1 crossing' : crossings.length + ' crossings');
 
       if (crossings.length === 0 && !solved && built) {
         solved = true;
-        setText(statusEl, '실이 모두 고르게 펴졌어요. 참 좋아요.');
+        setText(statusEl, 'Every thread is lying smooth. That’s lovely.');
         if (nextBtn) nextBtn.hidden = false;
         Sound.chime(587.33, 2.6, 0.1);
       }
@@ -1802,13 +1802,13 @@
 
     function reset() {
       buildLevel(level);
-      setText(statusEl, '실을 다시 섞었어요. 천천히 풀어 보세요.');
+      setText(statusEl, 'The threads are tangled again. Untangle them slowly.');
     }
 
     function next() {
       level += 1;
       buildLevel(level);
-      setText(statusEl, '새 실타래예요. 겹치지 않게 펴 보세요.');
+      setText(statusEl, 'A fresh tangle. Ease it open until nothing crosses.');
     }
 
     function init() {
@@ -1841,7 +1841,7 @@
         buildLevel(0);
         built = true;
         render();
-        setText(statusEl, '점을 끌어 실이 겹치지 않게 펴 보세요.');
+        setText(statusEl, 'Drag the dots until the threads no longer cross.');
       } else {
         clampNodes();
         render();
@@ -1859,7 +1859,7 @@
   })();
 
   /* ---------------------------------------------------------
-     돌탑 쌓기
+     Stone Stacking
      --------------------------------------------------------- */
   var Stones = (function () {
     var canvas = null;
@@ -1921,7 +1921,7 @@
     }
 
     function updateChip() {
-      setText(chip, '쌓은 돌 ' + count + '개');
+      setText(chip, count === 1 ? '1 stone stacked' : count + ' stones stacked');
     }
 
     function restY(stone) {
@@ -1974,7 +1974,7 @@
         stone.tx = stone.x < stack[idx - 1].x ? -1 : 1;
         stone.tilt = 0;
         toppling.push(stone);
-        setText(statusEl, '앗, 조금 흔들렸지만 괜찮아요. 다시 놓아 볼까요?');
+        setText(statusEl, 'Oops, it wobbled a little, and that’s all right. Shall we try again?');
         Sound.chime(174.61, 1.2, 0.05);
         state = 'aim';
         current = newStone(stone.x);
@@ -1986,12 +1986,12 @@
 
       if (count >= goal && !celebrated) {
         celebrated = true;
-        setText(statusEl, '일곱 개를 쌓았어요. 숨을 고르고, 더 쌓아도 좋아요.');
+        setText(statusEl, 'Seven stones stacked. Take a breath, and add more if you like.');
         Sound.chime(783.99, 3, 0.09);
       } else if (count >= goal) {
-        setText(statusEl, '잘 쌓아 가고 있어요. 천천히 한 개 더.');
+        setText(statusEl, 'You’re stacking well. One more, slowly.');
       } else {
-        setText(statusEl, '좋아요. 가운데를 잘 맞추면 더 높이 쌓을 수 있어요.');
+        setText(statusEl, 'Nice. Keep the middle lined up and you can go higher.');
       }
     }
 
@@ -2033,7 +2033,7 @@
         else ctx.lineTo(cx + rx2, cy + ry2);
       }
       ctx.closePath();
-      if (wob) { /* 자리만 차지 */ }
+      if (wob) { /* placeholder, keeps the signature steady */ }
     }
 
     function drawStoneShape(s, cx, cy, rw, rh, rot, wob) {
@@ -2157,7 +2157,7 @@
       state = 'aim';
       current = newStone(w / 2);
       updateChip();
-      setText(statusEl, '돌을 좌우로 옮겨 놓아 보세요. 손을 떼면 떨어져요.');
+      setText(statusEl, 'Move the stone left and right, then lift your finger to let it drop.');
     }
 
     function init() {
@@ -2169,7 +2169,7 @@
       canvas.addEventListener('pointerdown', onDown);
       canvas.addEventListener('pointermove', onMove);
       canvas.addEventListener('pointerup', onUp);
-      canvas.addEventListener('pointercancel', function () { /* 취소 시 놓지 않음 */ });
+      canvas.addEventListener('pointercancel', function () { /* on cancel, don’t drop the stone */ });
 
       var resetBtn = $('#stonesReset');
       if (resetBtn) resetBtn.addEventListener('click', reset);
@@ -2205,7 +2205,7 @@
   })();
 
   /* ---------------------------------------------------------
-     색칠 만다라
+     Mandala Coloring
      --------------------------------------------------------- */
   var Mandala = (function () {
     var COLORS = [
@@ -2314,7 +2314,7 @@
         btn.className = 'swatch' + (index === 0 ? ' is-active' : '');
         btn.style.setProperty('--sw', color);
         btn.setAttribute('data-color', color);
-        btn.setAttribute('aria-label', '색 ' + (index + 1));
+        btn.setAttribute('aria-label', 'Color ' + (index + 1));
         btn.setAttribute('aria-pressed', index === 0 ? 'true' : 'false');
         btn.addEventListener('click', function () { setColor(color, btn); });
         paletteEl.appendChild(btn);
@@ -2324,7 +2324,7 @@
       eraser.type = 'button';
       eraser.className = 'swatch swatch--erase';
       eraser.setAttribute('data-color', 'erase');
-      eraser.setAttribute('aria-label', '색 지우기');
+      eraser.setAttribute('aria-label', 'Clear the color');
       eraser.setAttribute('aria-pressed', 'false');
       eraser.addEventListener('click', function () { setColor('erase', eraser); });
       paletteEl.appendChild(eraser);
@@ -2336,7 +2336,7 @@
         node.classList.toggle('is-active', node === btn);
         node.setAttribute('aria-pressed', node === btn ? 'true' : 'false');
       });
-      setText(statusEl, color === 'erase' ? '문지르면 색이 지워져요.' : '마음이 가는 조각을 눌러 채워 보세요.');
+      setText(statusEl, color === 'erase' ? 'Tap a piece to wipe its color away.' : 'Tap the pieces that call to you to fill them.');
     }
 
     function filledCount() {
@@ -2358,7 +2358,7 @@
       Sound.chime(rand(620, 760), 0.7, 0.03);
 
       if (filledCount() === total) {
-        setText(statusEl, '만다라가 모두 채워졌어요. 잠시 바라보세요.');
+        setText(statusEl, 'The whole mandala is filled. Sit with it for a moment.');
         Sound.chime(698.46, 2.8, 0.08);
       }
     }
@@ -2368,7 +2368,7 @@
         piece.setAttribute('fill', 'rgba(255,255,255,0)');
         piece.classList.remove('is-filled');
       });
-      setText(statusEl, '색을 모두 지웠어요. 처음부터 다시 채워 보세요.');
+      setText(statusEl, 'All the color is cleared. Fill it in again from the start.');
     }
 
     function init() {
@@ -2389,7 +2389,7 @@
   })();
 
   /* ---------------------------------------------------------
-     화면 이동
+     Moving between screens
      --------------------------------------------------------- */
   var views = {};
   var currentView = 'home';
@@ -2418,7 +2418,7 @@
     if (mod.enter) mod.enter();
     entered[name] = true;
 
-    document.title = mod.title ? mod.title + ' · Kumbi 마음 쉼터' : 'Kumbi · 마음 쉼터';
+    document.title = mod.title ? mod.title + ' · Kumbi Mind Sanctuary' : 'Kumbi · Mind Sanctuary';
 
     if (mod.el) {
       try {
@@ -2454,15 +2454,15 @@
     Mandala.init();
 
     views.home = { el: $('#view-home'), title: '', enter: function () {}, leave: function () {} };
-    views.sand = { el: $('#view-sand'), title: '모래 정원', enter: Sand.enter, leave: Sand.leave };
-    views.rain = { el: $('#view-rain'), title: '빗소리 창가', enter: Rain.enter, leave: Rain.leave };
-    views.untangle = { el: $('#view-untangle'), title: '실타래 풀기', enter: Untangle.enter, leave: Untangle.leave };
-    views.stones = { el: $('#view-stones'), title: '돌탑 쌓기', enter: Stones.enter, leave: Stones.leave };
-    views.mandala = { el: $('#view-mandala'), title: '색칠 만다라', enter: Mandala.enter, leave: Mandala.leave };
-    views.hue = { el: $('#view-hue'), title: '색감 퍼즐', enter: Hue.enter, leave: Hue.leave };
-    views.memory = { el: $('#view-memory'), title: '조용한 짝맞추기', enter: Memory.enter, leave: Memory.leave };
-    views.release = { el: $('#view-release'), title: '마음 비우기', enter: Release.enter, leave: Release.leave };
-    views.breath = { el: $('#view-breath'), title: '숨 고르기', enter: Breath.enter, leave: Breath.leave };
+    views.sand = { el: $('#view-sand'), title: 'Sand Garden', enter: Sand.enter, leave: Sand.leave };
+    views.rain = { el: $('#view-rain'), title: 'Rainy Window', enter: Rain.enter, leave: Rain.leave };
+    views.untangle = { el: $('#view-untangle'), title: 'Untangle', enter: Untangle.enter, leave: Untangle.leave };
+    views.stones = { el: $('#view-stones'), title: 'Stone Stacking', enter: Stones.enter, leave: Stones.leave };
+    views.mandala = { el: $('#view-mandala'), title: 'Mandala Coloring', enter: Mandala.enter, leave: Mandala.leave };
+    views.hue = { el: $('#view-hue'), title: 'Hue Harmony', enter: Hue.enter, leave: Hue.leave };
+    views.memory = { el: $('#view-memory'), title: 'Calm Memory', enter: Memory.enter, leave: Memory.leave };
+    views.release = { el: $('#view-release'), title: 'Let It Go', enter: Release.enter, leave: Release.leave };
+    views.breath = { el: $('#view-breath'), title: 'Breathe', enter: Breath.enter, leave: Breath.leave };
 
     window.addEventListener('hashchange', route);
     route();
