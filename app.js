@@ -477,6 +477,7 @@
       setHomeHold: setHomeHold,
       ctx: function () { return ensure(); },
       bus: function () { if (!ensure() || !master) return null; return master; },
+      isHomeHeld: function () { return homeHeld; },
       resumeHome: homePlay,
       isHomePlaying: isHomePlaying,
       onChange: function (fn) { if (typeof fn === 'function') listeners.push(fn); }
@@ -810,7 +811,8 @@
     var ready = false;
 
     function shouldShow() {
-      return ready && Sound.isEnabled() && currentView === 'home' && !Sound.isHomePlaying();
+      return ready && Sound.isEnabled() && !Sound.isHomeHeld() &&
+        currentView === 'home' && !Sound.isHomePlaying();
     }
 
     function show() {
@@ -1355,7 +1357,7 @@
         ]
       },
       {
-        id: 'four-seven-eight', name: '4 · 7 · 8', label: '4 · 7 · 8',
+        id: 'four-seven-eight', name: 'Unwind', label: '4 · 7 · 8',
         note: 'A longer hold, then a long, slow breath out.',
         phases: [
           { key: 'in', label: 'Breathe in', seconds: 4, scale: 1, ring: 0 },
@@ -1575,6 +1577,7 @@
     var statusEl = null;
     var rakeBtn = null;
     var stoneBtn = null;
+    var hasSand = false;
     var MAX_STONES = 12;
 
     var STONE_COLORS = [
@@ -1598,17 +1601,32 @@
       dpr = m.dpr;
       ctx = m.ctx;
 
+      // Keep whatever was raked if the window is only changing shape.
+      var prevBase = (base && hasSand && base.width) ? base : null;
+      var prevW = prevBase ? prevBase.width : 0;
+      var prevH = prevBase ? prevBase.height : 0;
+
       if (!base) base = document.createElement('canvas');
       base.width = canvas.width;
       base.height = canvas.height;
       bctx = base.getContext('2d');
       bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      paintSand();
+      if (prevBase) {
+        try {
+          bctx.drawImage(prevBase, 0, 0, prevW, prevH, 0, 0, w, h);
+        } catch (err) {
+          paintSand();
+        }
+      } else {
+        paintSand();
+      }
+      render();
     }
 
     function paintSand() {
       if (!bctx) return;
+      hasSand = true;
       bctx.clearRect(0, 0, w, h);
       var g = bctx.createLinearGradient(0, 0, w * 0.25, h);
       g.addColorStop(0, '#f4e7ce');
