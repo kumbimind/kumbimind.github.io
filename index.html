@@ -42,6 +42,13 @@
       </a>
 
       <div class="header-actions">
+        <!-- Low-stimulation mode: fewer moving lights, no entrance motion. -->
+        <button id="calmToggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Low-stimulation mode, off" title="Low-stimulation mode">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path class="ico__moon" d="M15.6 3.2a8.9 8.9 0 1 0 5.2 15.4A7.6 7.6 0 0 1 15.6 3.2z"></path>
+            <path class="ico__calm-dot" d="M8.4 10.6h.01M12.2 14.2h.01M16 10.2h.01"></path>
+          </svg>
+        </button>
         <button id="soundToggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Turn sound on" title="Turn sound on">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path class="ico__speaker" d="M4 9.5h3.1L12 5.4v13.2l-4.9-4.1H4a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2z"></path>
@@ -62,6 +69,16 @@
           <p class="home__lede">No scores, no timers, no hurry. Stay a while wherever your heart leans.</p>
           <!-- Quiet nudge, only while the browser is holding the home music back. -->
           <p class="music-hint" id="musicHint" role="status" aria-live="polite" hidden><span class="music-hint__note" aria-hidden="true">♪</span>Tap anywhere for gentle music</p>
+        </div>
+
+        <!-- A quiet check-in. Nothing is scored, and choosing again is always fine. -->
+        <div class="arrival" id="arrival" hidden>
+          <p class="arrival__q">How are you arriving?</p>
+          <div class="arrival__chips" id="arrivalChips" role="group" aria-label="How are you arriving?"></div>
+          <p class="arrival__note" id="arrivalNote" role="status" aria-live="polite" hidden>
+            <span id="arrivalNoteText">A few plays that might suit you are marked below.</span>
+            <button class="link-btn" id="arrivalClear" type="button">Show everything</button>
+          </p>
         </div>
 
         <div class="garden-grid">
@@ -124,10 +141,21 @@
           <a class="garden-card" href="#breath" style="--accent:#cfdccb; --accent-soft:#eaf1e6; --accent-ink:#4f6650">
             <span class="garden-card__emoji" aria-hidden="true">🫧</span>
             <span class="garden-card__title">Breathe</span>
-            <span class="garden-card__sub">4 · 4 · 6</span>
-            <span class="garden-card__desc">In for four, hold for four, out for six.</span>
+            <span class="garden-card__sub">Your own rhythm</span>
+            <span class="garden-card__desc">In for four, hold for four, out for six — or another rhythm you prefer.</span>
+          </a>
+
+          <a class="garden-card" href="#sound" style="--accent:#bcc6d3; --accent-soft:#e7ebf1; --accent-ink:#4d5b70">
+            <span class="garden-card__emoji" aria-hidden="true">🎧</span>
+            <span class="garden-card__title">Sound Room</span>
+            <span class="garden-card__sub">Mix &amp; drift</span>
+            <span class="garden-card__desc">Rain, wind, a small fire — blend a room of sound and let it fade out on its own.</span>
           </a>
         </div>
+
+        <p class="resume-line" id="resumeLine" hidden>
+          <a id="resumeLink" href="#/">Pick up where you left off</a>
+        </p>
 
         <p class="home__note">Nothing here has a timer, a score, or a reminder.</p>
       </section>
@@ -146,7 +174,10 @@
               <button class="tool is-active" id="sandToolRake" data-tool="rake" type="button" aria-pressed="true">Rake</button>
               <button class="tool" id="sandToolStone" data-tool="stone" type="button" aria-pressed="false">Pebble</button>
             </div>
-            <button class="ghost-btn small" id="sandReset" type="button">Clear the garden</button>
+            <div class="tool-group tool-group--plain">
+              <button class="ghost-btn small" id="sandSave" type="button">Save this</button>
+              <button class="ghost-btn small" id="sandReset" type="button">Clear the garden</button>
+            </div>
           </div>
 
           <canvas id="sandCanvas" class="stage stage--sand" aria-label="Sand garden. You can rake the sand or set down pebbles."></canvas>
@@ -204,7 +235,10 @@
 
           <div class="activity__tools">
             <span class="chip" id="stonesChip">0 stones stacked</span>
-            <button class="ghost-btn small" id="stonesReset" type="button">Stack again</button>
+            <div class="tool-group tool-group--plain">
+              <button class="ghost-btn small" id="stonesSave" type="button">Save this</button>
+              <button class="ghost-btn small" id="stonesReset" type="button">Stack again</button>
+            </div>
           </div>
 
           <canvas id="stonesCanvas" class="stage stage--stones" aria-label="Stone stacking. Move your finger to place the stone."></canvas>
@@ -228,6 +262,7 @@
           <div class="palette" id="mandalaPalette" role="group" aria-label="Choose a color"></div>
           <div class="activity__tools activity__tools--center">
             <button class="ghost-btn small" id="mandalaClear" type="button">Clear the color</button>
+            <button class="ghost-btn small" id="mandalaSave" type="button">Save this</button>
           </div>
           <p class="status-message" id="mandalaStatus" role="status" aria-live="polite"></p>
         </div>
@@ -280,10 +315,13 @@
         <div class="activity">
           <header class="activity__head">
             <h2 class="activity__title">Let It Go <span class="activity__sub">A quiet release</span></h2>
-            <p class="activity__desc">Write down whatever is on your mind right now. Let it go, and it will rise for a moment, then quietly fade. Nothing you write is kept anywhere.</p>
+            <p class="activity__desc">Write down whatever is on your mind. Then let it drift away: it becomes a small lantern and slowly fades over the next minute. Nothing you write is kept anywhere, not even here.</p>
           </header>
 
           <div class="release-stage" id="releaseStage">
+            <span class="release-star" aria-hidden="true"></span>
+            <span class="release-star release-star--b" aria-hidden="true"></span>
+            <span class="release-star release-star--c" aria-hidden="true"></span>
             <p class="release-empty" id="releaseEmpty">What you write rests here for a moment, then drifts away.</p>
           </div>
 
@@ -292,7 +330,7 @@
             <textarea id="releaseInput" class="release-textarea" maxlength="120" rows="3" placeholder="For example: today felt a little heavy."></textarea>
             <div class="release-actions">
               <span class="release-count" id="releaseCount">0 / 120</span>
-              <button id="releaseBtn" class="primary-btn" type="button" disabled>Let it go</button>
+              <button id="releaseBtn" class="primary-btn" type="button" disabled>Let it drift away</button>
             </div>
           </div>
 
@@ -305,13 +343,22 @@
         <a class="back-link" href="#/">← Back to the sanctuary</a>
         <div class="activity activity--centered">
           <header class="activity__head activity__head--center">
-            <h2 class="activity__title">Breathe <span class="activity__sub">4 · 4 · 6</span></h2>
-            <p class="activity__desc">In for four, hold for four, out for six. Even three rounds can settle the mind a little.</p>
+            <h2 class="activity__title">Breathe <span class="activity__sub" id="breathSub">4 · 4 · 6</span></h2>
+            <p class="activity__desc">Pick a rhythm that feels comfortable, or stay with the first one. In for four, hold for four, out for six — even three rounds can settle the mind a little.</p>
           </header>
 
+          <div class="pattern-row" id="breathPatterns" role="group" aria-label="Choose a breathing rhythm"></div>
+          <p class="pattern-note" id="breathPatternNote"></p>
+
           <div class="breath-wrap">
-            <div class="breath-circle" id="breathCircle">
-              <span id="breathPhase">Slowly, gently</span>
+            <div class="breath-orbit">
+              <svg class="breath-ring" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+                <circle class="breath-ring__track" cx="100" cy="100" r="88"></circle>
+                <circle class="breath-ring__bar" id="breathRing" cx="100" cy="100" r="88" pathLength="100"></circle>
+              </svg>
+              <div class="breath-circle" id="breathCircle">
+                <span id="breathPhase">Slowly, gently</span>
+              </div>
             </div>
           </div>
 
@@ -323,6 +370,40 @@
           </div>
 
           <p class="breath-note">You can close your eyes if you like. Go on only as long as it feels comfortable.</p>
+        </div>
+      </section>
+
+      <!-- ============ Sound Room ============ -->
+      <section class="view" id="view-sound" data-view="sound" tabindex="-1" hidden>
+        <a class="back-link" href="#/">← Back to the sanctuary</a>
+        <div class="activity">
+          <header class="activity__head">
+            <h2 class="activity__title">Sound Room <span class="activity__sub">Mix &amp; drift</span></h2>
+            <p class="activity__desc">Slide each sound to the level you like and let them settle together. There is nothing to get right — a little of everything is fine too. Your mix stays as you left it.</p>
+          </header>
+
+          <div class="mixer-begin" id="mixerBegin">
+            <button class="primary-btn" id="mixerStart" type="button">Begin listening</button>
+            <p class="mixer-begin__note" id="mixerBeginNote">The room is silent until you begin. Your sliders are just as you left them.</p>
+          </div>
+
+          <div class="mixer" id="mixer"></div>
+
+          <div class="mixer-master" id="mixerMasterRow">
+            <div class="mixer-row__top">
+              <label class="mixer-row__name" for="mixMaster">Everything together</label>
+              <span class="mixer-row__value" id="mixMasterValue">70</span>
+            </div>
+            <input id="mixMaster" class="mix-slider" type="range" min="0" max="100" step="1" value="70" aria-label="Master volume for the whole room">
+          </div>
+
+          <div class="sleep-timer" id="sleepTimer">
+            <p class="sleep-timer__label">Drift off after</p>
+            <div class="sleep-options" id="sleepOptions" role="group" aria-label="Sleep timer"></div>
+            <p class="sleep-status" id="sleepStatus" role="status" aria-live="polite"></p>
+          </div>
+
+          <p class="mixer-note" id="mixerNote">Every sound here is made as you listen — nothing is downloaded, and nothing leaves your device.</p>
         </div>
       </section>
     </main>

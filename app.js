@@ -75,6 +75,57 @@
   }
 
   /* ---------------------------------------------------------
+     A calmer mode
+     Fewer drifting lights, no entrance motion, gentler transitions.
+     It also follows the phone's own reduce-motion setting until the
+     listener decides for themselves.
+     --------------------------------------------------------- */
+  var Calm = (function () {
+    var KEY = 'kumbi.calm';
+    var on = false;
+
+    function read() {
+      try { return window.localStorage.getItem(KEY); } catch (err) { return null; }
+    }
+
+    function paint() {
+      document.documentElement.classList.toggle('is-calm', on);
+      var btn = $('#calmToggle');
+      if (!btn) return;
+      btn.classList.toggle('is-on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.setAttribute('aria-label', on ? 'Low-stimulation mode is on' : 'Low-stimulation mode is off');
+      btn.setAttribute('title', on ? 'Low-stimulation mode is on' : 'Low-stimulation mode is off');
+    }
+
+    function set(next, remember) {
+      on = !!next;
+      paint();
+      if (remember) {
+        try { window.localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (err) { /* ignore */ }
+      }
+    }
+
+    function init() {
+      var saved = read();
+      if (saved === 'on') on = true;
+      else if (saved === 'off') on = false;
+      else on = reduceMotion;
+      paint();
+      var btn = $('#calmToggle');
+      if (btn) {
+        btn.addEventListener('click', function () { set(!on, true); });
+      }
+    }
+
+    return { init: init, on: function () { return on; } };
+  })();
+
+  function motionOff() {
+    return reduceMotion || Calm.on();
+  }
+
+  /* ---------------------------------------------------------
      Sound — one setting for the whole place.
      A quiet ambient track belongs to the home screen, played through an
      <audio> element so the phone's web view can hear it too. The other
@@ -122,7 +173,9 @@
           return null;
         }
         master = ctx.createGain();
-        master.gain.value = 0;
+        // The context is made on the first real sound, so the master has to
+        // start at the right level: quiet (not silent) when sound is on.
+        master.gain.value = enabled ? 0.9 : 0.0001;
         master.connect(ctx.destination);
       }
       if (ctx.state === 'suspended' && ctx.resume) {
@@ -185,12 +238,24 @@
     }
 
     // Called by the router: the ambient track belongs to the home screen alone.
+    // The Sound Room can hold it back while its own mix is still playing.
+    var homeHeld = false;
+
     function onViewChange(name) {
       homeWanted = name === 'home';
       if (homeWanted) {
-        if (enabled) homePlay();
+        if (enabled && !homeHeld) homePlay();
       } else {
         homeStop();
+      }
+    }
+
+    function setHomeHold(hold) {
+      homeHeld = !!hold;
+      if (homeHeld) {
+        homeStop();
+      } else if (homeWanted && enabled) {
+        homePlay();
       }
     }
 
@@ -398,6 +463,9 @@
       breathPhase: breathPhase,
       breathStop: breathStop,
       onViewChange: onViewChange,
+      setHomeHold: setHomeHold,
+      ctx: function () { return ensure(); },
+      bus: function () { if (!ensure() || !master) return null; return master; },
       resumeHome: homePlay,
       isHomePlaying: isHomePlaying,
       onChange: function (fn) { if (typeof fn === 'function') listeners.push(fn); }
@@ -456,6 +524,267 @@
       listenForFirstSound();
     }
   }
+
+  /* ---------------------------------------------------------
+     Saving a picture of what you made
+     A PNG is drawn on a clean sheet in the site's paper colour, with a
+     small wordmark, then handed to the phone's download/share sheet.
+     --------------------------------------------------------- */
+  var Save = (function () {
+    function stamp() {
+      var d = new Date();
+      function p(n) { return (n < 10 ? '0' : '') + n; }
+      return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
+        '-' + p(d.getHours()) + p(d.getMinutes());
+    }
+
+    function fileName(name) {
+      return 'kumbi-' + name + '-' + stamp() + '.png';
+    }
+
+    function trigger(url, name) {
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = fileName(name);
+      a.rel = 'noopener';
+      a.style.position = 'fixed';
+      a.style.left = '-9999px';
+      a.style.top = '0';
+      document.body.appendChild(a);
+      a.click();
+      window.setTimeout(function () {
+        if (url.indexOf('blob:') === 0) {
+          try { URL.revokeObjectURL(url); } catch (err) { /* ignore */ }
+        }
+        if (a.parentNode) a.parentNode.removeChild(a);
+      }, 8000);
+    }
+
+    function deliver(canvas, name) {
+      if (!canvas.toBlob) {
+        try { trigger(canvas.toDataURL('image/png'), name); return true; } catch (err) { return false; }
+      }
+      canvas.toBlob(function (blob) {
+        if (!blob) return;
+        try { trigger(URL.createObjectURL(blob), name); } catch (err) { /* ignore */ }
+      }, 'image/png');
+      return true;
+    }
+
+    function wordmark(c, w, h) {
+      var s = Math.max(0.6, w / 760);
+      c.save();
+      c.font = (13 * s).toFixed(1) + 'px "Lora", Georgia, serif';
+      c.fillStyle = 'rgba(92, 86, 72, 0.40)';
+      c.textAlign = 'right';
+      c.textBaseline = 'bottom';
+      c.fillText('Kumbi · Mind Sanctuary', w - 20 * s, h - 18 * s);
+      c.restore();
+    }
+
+    function fromCanvas(src, name, paper) {
+      if (!src || !src.width) return false;
+      var out = document.createElement('canvas');
+      out.width = src.width;
+      out.height = src.height;
+      var c = out.getContext('2d');
+      c.fillStyle = paper || '#faf5ec';
+      c.fillRect(0, 0, out.width, out.height);
+      try {
+        c.drawImage(src, 0, 0);
+      } catch (err) {
+        return false;
+      }
+      wordmark(c, out.width, out.height);
+      return deliver(out, name);
+    }
+
+    // The mandala is drawn in SVG; it is copied into a canvas so the file
+    // that comes out is a picture anyone can open.
+    function fromSvg(svg, name, paper) {
+      if (!svg) return false;
+      var size = 1000;
+      var clone = svg.cloneNode(true);
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      clone.setAttribute('width', String(size));
+      clone.setAttribute('height', String(size));
+      var style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+      style.textContent = '.piece{stroke:rgba(110,109,96,0.26);stroke-width:0.8;}'
+        + ' .piece.is-filled{stroke:rgba(110,109,96,0.16);}';
+      clone.insertBefore(style, clone.firstChild);
+
+      var data;
+      try {
+        data = new XMLSerializer().serializeToString(clone);
+      } catch (err) {
+        return false;
+      }
+      var url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(data);
+
+      var out = document.createElement('canvas');
+      out.width = size;
+      out.height = size;
+      var c = out.getContext('2d');
+      c.fillStyle = paper || '#faf5ec';
+      c.fillRect(0, 0, size, size);
+
+      var img = new Image();
+      img.onload = function () {
+        try {
+          c.drawImage(img, 0, 0, size, size);
+        } catch (err) { /* leave the plain sheet */ }
+        wordmark(c, size, size);
+        deliver(out, name);
+      };
+      img.onerror = function () { /* nothing to save */ };
+      img.src = url;
+      return true;
+    }
+
+    return { fromCanvas: fromCanvas, fromSvg: fromSvg };
+  })();
+
+  /* ---------------------------------------------------------
+     Arrival check-in
+     One gentle question on the home screen. The answer only decides which
+     cards are marked; nothing is scored, and choosing again is always fine.
+     --------------------------------------------------------- */
+  var Arrival = (function () {
+    var KEY = 'kumbi.arrival';
+    var MOODS = [
+      { id: 'wound', label: 'Wound up', picks: ['breath', 'sound', 'release'] },
+      { id: 'foggy', label: 'Foggy', picks: ['rain', 'hue', 'sound'] },
+      { id: 'heavy', label: 'Heavy heart', picks: ['release', 'breath', 'memory'] },
+      { id: 'curious', label: 'Just curious', picks: ['sand', 'mandala', 'untangle'] }
+    ];
+    var chosen = null;
+    var chips = null;
+    var note = null;
+
+    function moodId(id) {
+      for (var i = 0; i < MOODS.length; i++) {
+        if (MOODS[i].id === id) return MOODS[i];
+      }
+      return null;
+    }
+
+    function paint() {
+      if (chips) {
+        $$('.arrival-chip', chips).forEach(function (btn) {
+          var on = btn.getAttribute('data-mood') === chosen;
+          btn.classList.toggle('is-on', on);
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+      }
+
+      var mood = chosen ? moodId(chosen) : null;
+      var picks = mood ? mood.picks : [];
+      $$('.garden-card').forEach(function (card) {
+        var href = (card.getAttribute('href') || '').replace('#', '');
+        var hit = picks.indexOf(href) !== -1;
+        card.classList.toggle('is-suggested', hit);
+        var flag = card.querySelector('.garden-card__flag');
+        if (hit && !flag) {
+          flag = document.createElement('span');
+          flag.className = 'garden-card__flag';
+          flag.textContent = 'A gentle place to start';
+          card.appendChild(flag);
+        } else if (!hit && flag && flag.parentNode) {
+          flag.parentNode.removeChild(flag);
+        }
+      });
+
+      if (note) note.hidden = !mood;
+    }
+
+    function choose(id) {
+      chosen = chosen === id ? null : id;
+      try {
+        if (chosen) window.localStorage.setItem(KEY, chosen);
+        else window.localStorage.removeItem(KEY);
+      } catch (err) { /* ignore */ }
+      paint();
+      Sound.chime(chosen ? 659.25 : 523.25, 0.8, 0.025);
+    }
+
+    function init() {
+      chips = $('#arrivalChips');
+      note = $('#arrivalNote');
+      var box = $('#arrival');
+      if (!chips) return;
+
+      MOODS.forEach(function (m) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'arrival-chip';
+        btn.setAttribute('data-mood', m.id);
+        btn.setAttribute('aria-pressed', 'false');
+        btn.textContent = m.label;
+        btn.addEventListener('click', function () { choose(m.id); });
+        chips.appendChild(btn);
+      });
+
+      var saved = null;
+      try { saved = window.localStorage.getItem(KEY); } catch (err) { saved = null; }
+      if (saved && moodId(saved)) chosen = saved;
+
+      var clearBtn = $('#arrivalClear');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+          chosen = null;
+          try { window.localStorage.removeItem(KEY); } catch (err) { /* ignore */ }
+          paint();
+        });
+      }
+
+      paint();
+      if (box) box.hidden = false;
+    }
+
+    return { init: init, paint: paint };
+  })();
+
+  /* ---------------------------------------------------------
+     Where you left off
+     One quiet line on the home screen, never a streak or a tally.
+     --------------------------------------------------------- */
+  var LastPlay = (function () {
+    var KEY = 'kumbi.last';
+    var NAMES = {
+      sand: 'Sand Garden',
+      rain: 'Rainy Window',
+      untangle: 'Untangle',
+      stones: 'Stone Stacking',
+      mandala: 'Mandala Coloring',
+      hue: 'Hue Harmony',
+      memory: 'Calm Memory',
+      release: 'Let It Go',
+      breath: 'Breathe',
+      sound: 'Sound Room'
+    };
+
+    function remember(name) {
+      if (!NAMES[name]) return;
+      try { window.localStorage.setItem(KEY, name); } catch (err) { /* ignore */ }
+    }
+
+    function render() {
+      var line = $('#resumeLine');
+      var link = $('#resumeLink');
+      if (!line || !link) return;
+      var name = null;
+      try { name = window.localStorage.getItem(KEY); } catch (err) { name = null; }
+      if (!name || !NAMES[name]) {
+        line.hidden = true;
+        return;
+      }
+      link.href = '#' + name;
+      link.textContent = 'Pick up where you left off · ' + NAMES[name];
+      line.hidden = false;
+    }
+
+    return { remember: remember, render: render };
+  })();
 
   /* ---------------------------------------------------------
      The quiet nudge for the home music
@@ -902,12 +1231,13 @@
      --------------------------------------------------------- */
   var Release = (function () {
     var MAX = 120;
+    var COUNT_KEY = 'kumbi.release.sets';
     var MESSAGES = [
-      'That feeling is resting with the breeze for now.',
-      'You made it this far. It’s all right to rest a moment.',
-      'You set something heavy down, and your mind has a little more room.',
+      'It is drifting now. You can stay and watch, or go on with your day.',
+      'You set something down. Your mind has a little more room.',
       'It’s okay to leave this feeling exactly as it is.',
-      'What you sent off is quietly drifting away. You are still here.'
+      'What you sent off is quietly on its way. You are still here.',
+      'That feeling is resting with the breeze for now.'
     ];
     var input = null;
     var button = null;
@@ -924,21 +1254,33 @@
       button.disabled = input.value.trim().length === 0;
     }
 
+    // Only how many times someone has set something down is kept, never the
+    // words themselves. The count is a small private tally, never a score.
+    function noteSettingDown() {
+      var n = 0;
+      try { n = parseInt(window.localStorage.getItem(COUNT_KEY), 10) || 0; } catch (err) { n = 0; }
+      try { window.localStorage.setItem(COUNT_KEY, String(n + 1)); } catch (err2) { /* ignore */ }
+    }
+
     function release() {
       if (!input || !stage) return;
       var text = input.value.trim();
       if (!text) return;
 
-      var card = document.createElement('div');
-      card.className = 'release-card';
-      card.textContent = text.length > 110 ? text.slice(0, 110) + '…' : text;
-      stage.appendChild(card);
-      if (empty) empty.classList.add('is-hidden');
+      var lantern = document.createElement('div');
+      lantern.className = 'release-lantern';
+      lantern.setAttribute('aria-hidden', 'true');
+      lantern.textContent = text.length > 110 ? text.slice(0, 110) + '…' : text;
+      lantern.style.marginLeft = (Math.random() * 30 - 15).toFixed(0) + 'px';
+      stage.appendChild(lantern);
+      if (empty) empty.classList.add('is-watching');
 
-      card.addEventListener('animationend', function () {
-        if (card.parentNode) card.parentNode.removeChild(card);
-        if (empty && !stage.querySelector('.release-card')) empty.classList.remove('is-hidden');
+      lantern.addEventListener('animationend', function () {
+        if (lantern.parentNode) lantern.parentNode.removeChild(lantern);
+        if (empty && !stage.querySelector('.release-lantern')) empty.classList.remove('is-watching');
       });
+
+      noteSettingDown();
 
       messageIndex = (messageIndex + 1) % MESSAGES.length;
       if (message) {
@@ -977,27 +1319,131 @@
   })();
 
   /* ---------------------------------------------------------
-     Breathe (4 · 4 · 6)
+     Breathe — a few rhythms to choose from
+     The first one is the gentle 4 · 4 · 6 this place started with.
      --------------------------------------------------------- */
   var Breath = (function () {
-    var PHASES = [
-      { key: 'in', label: 'Breathe in', seconds: 4, scale: 1 },
-      { key: 'hold', label: 'Hold softly', seconds: 4, scale: 1 },
-      { key: 'out', label: 'Breathe out', seconds: 6, scale: 0.62 }
+    var PATTERNS = [
+      {
+        id: 'easy', name: 'Easy', label: '4 · 4 · 6',
+        note: 'The gentle rhythm this place started with.',
+        phases: [
+          { key: 'in', label: 'Breathe in', seconds: 4, scale: 1, ring: 0 },
+          { key: 'hold', label: 'Hold softly', seconds: 4, scale: 1, ring: 0 },
+          { key: 'out', label: 'Breathe out', seconds: 6, scale: 0.62, ring: 100 }
+        ]
+      },
+      {
+        id: 'box', name: 'Box', label: '4 · 4 · 4 · 4',
+        note: 'A slow square: in, hold, out, hold.',
+        phases: [
+          { key: 'in', label: 'Breathe in', seconds: 4, scale: 1, ring: 0 },
+          { key: 'hold', label: 'Hold softly', seconds: 4, scale: 1, ring: 0 },
+          { key: 'out', label: 'Breathe out', seconds: 4, scale: 0.62, ring: 100 },
+          { key: 'hold', label: 'Rest a moment', seconds: 4, scale: 0.62, ring: 100 }
+        ]
+      },
+      {
+        id: 'four-seven-eight', name: '4 · 7 · 8', label: '4 · 7 · 8',
+        note: 'A longer hold, then a long, slow breath out.',
+        phases: [
+          { key: 'in', label: 'Breathe in', seconds: 4, scale: 1, ring: 0 },
+          { key: 'hold', label: 'Hold softly', seconds: 7, scale: 1, ring: 0 },
+          { key: 'out', label: 'Breathe out', seconds: 8, scale: 0.62, ring: 100 }
+        ]
+      },
+      {
+        id: 'gentle', name: 'Gentle', label: '4 · 6',
+        note: 'No holding at all — just in, and out a little longer.',
+        phases: [
+          { key: 'in', label: 'Breathe in', seconds: 4, scale: 1, ring: 0 },
+          { key: 'out', label: 'Breathe out', seconds: 6, scale: 0.62, ring: 100 }
+        ]
+      },
+      {
+        id: 'coherent', name: 'Coherent', label: '5.5 · 5.5',
+        note: 'Even in and out, around five and a half seconds each.',
+        phases: [
+          { key: 'in', label: 'Breathe in', seconds: 5.5, scale: 1, ring: 0 },
+          { key: 'out', label: 'Breathe out', seconds: 5.5, scale: 0.62, ring: 100 }
+        ]
+      }
     ];
+    var KEY = 'kumbi.breath.pattern';
+    var pattern = PATTERNS[0];
     var circle = null;
     var phaseEl = null;
     var cycleEl = null;
     var startBtn = null;
     var stopBtn = null;
+    var ringEl = null;
+    var subEl = null;
+    var noteEl = null;
+    var rowEl = null;
     var timer = null;
     var step = 0;
     var cycles = 0;
+    var running = false;
+
+    function find(id) {
+      for (var i = 0; i < PATTERNS.length; i++) {
+        if (PATTERNS[i].id === id) return PATTERNS[i];
+      }
+      return null;
+    }
+
+    function roundSeconds() {
+      var total = 0;
+      for (var i = 0; i < pattern.phases.length; i++) total += pattern.phases[i].seconds;
+      return Math.round(total);
+    }
+
+    function buildPatterns() {
+      if (!rowEl) return;
+      rowEl.innerHTML = '';
+      PATTERNS.forEach(function (p) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pattern-chip' + (p.id === pattern.id ? ' is-on' : '');
+        btn.setAttribute('data-pattern', p.id);
+        btn.setAttribute('aria-pressed', p.id === pattern.id ? 'true' : 'false');
+        var name = document.createElement('span');
+        name.className = 'pattern-chip__name';
+        name.textContent = p.name;
+        btn.appendChild(name);
+        btn.appendChild(document.createTextNode(p.label));
+        btn.addEventListener('click', function () { choose(p.id); });
+        rowEl.appendChild(btn);
+      });
+    }
+
+    function resetRing() {
+      if (!ringEl) return;
+      ringEl.style.transitionDuration = '0.4s';
+      ringEl.style.strokeDashoffset = '100';
+    }
+
+    function paintPattern() {
+      if (rowEl) {
+        $$('.pattern-chip', rowEl).forEach(function (btn) {
+          var on = btn.getAttribute('data-pattern') === pattern.id;
+          btn.classList.toggle('is-on', on);
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+      }
+      setText(subEl, pattern.label);
+      setText(noteEl, pattern.note + ' One round is about ' + roundSeconds() + ' seconds.');
+      resetRing();
+    }
 
     function setPhase(phase) {
       if (circle) {
         circle.style.transitionDuration = phase.seconds + 's';
         circle.style.transform = 'scale(' + phase.scale + ')';
+      }
+      if (ringEl) {
+        ringEl.style.transitionDuration = phase.seconds + 's';
+        ringEl.style.strokeDashoffset = String(phase.ring);
       }
       setText(phaseEl, phase.label);
       if (phaseEl) phaseEl.setAttribute('aria-live', 'polite');
@@ -1005,14 +1451,14 @@
     }
 
     function scheduleNext() {
-      var phase = PHASES[step];
+      var phase = pattern.phases[step];
       timer = window.setTimeout(function () {
-        step = (step + 1) % PHASES.length;
+        step = (step + 1) % pattern.phases.length;
         if (step === 0) {
           cycles += 1;
-          setText(cycleEl, 'Breath ' + cycles + '.');
+          setText(cycleEl, 'Round ' + cycles + '.');
         }
-        setPhase(PHASES[step]);
+        setPhase(pattern.phases[step]);
         scheduleNext();
       }, phase.seconds * 1000);
     }
@@ -1028,25 +1474,40 @@
       stopTimer();
       step = 0;
       cycles = 1;
-      setText(cycleEl, 'Breath 1.');
+      running = true;
+      setText(cycleEl, 'Round 1.');
       if (startBtn) startBtn.hidden = true;
       if (stopBtn) stopBtn.hidden = false;
       Sound.breathStart();
-      setPhase(PHASES[0]);
+      setPhase(pattern.phases[0]);
       scheduleNext();
     }
 
     function stop() {
       stopTimer();
+      running = false;
       Sound.breathStop();
       setText(phaseEl, 'Slowly, gently');
       if (circle) {
         circle.style.transitionDuration = '0.8s';
         circle.style.transform = 'scale(0.72)';
       }
+      resetRing();
       if (startBtn) startBtn.hidden = false;
       if (stopBtn) stopBtn.hidden = true;
       setText(cycleEl, '');
+    }
+
+    function choose(id) {
+      var next = find(id);
+      if (!next || next.id === pattern.id) return;
+      var wasRunning = running;
+      stop();
+      pattern = next;
+      try { window.localStorage.setItem(KEY, pattern.id); } catch (err) { /* ignore */ }
+      paintPattern();
+      Sound.chime(523.25, 0.7, 0.028);
+      if (wasRunning) start();
     }
 
     function init() {
@@ -1055,6 +1516,19 @@
       cycleEl = $('#breathCycle');
       startBtn = $('#breathStart');
       stopBtn = $('#breathStop');
+      ringEl = $('#breathRing');
+      subEl = $('#breathSub');
+      noteEl = $('#breathPatternNote');
+      rowEl = $('#breathPatterns');
+
+      var saved = null;
+      try { saved = window.localStorage.getItem(KEY); } catch (err) { saved = null; }
+      var stored = saved ? find(saved) : null;
+      if (stored) pattern = stored;
+
+      buildPatterns();
+      paintPattern();
+
       if (startBtn) startBtn.addEventListener('click', start);
       if (stopBtn) stopBtn.addEventListener('click', stop);
     }
@@ -1342,6 +1816,16 @@
 
       var resetBtn = $('#sandReset');
       if (resetBtn) resetBtn.addEventListener('click', reset);
+
+      var saveBtn = $('#sandSave');
+      if (saveBtn) {
+        saveBtn.addEventListener('click', function () {
+          var ok = Save.fromCanvas(canvas, 'sand-garden', '#eeddbf');
+          setText(statusEl, ok
+            ? 'Saved as a picture — the rake lines and every pebble are in it.'
+            : 'The picture could not be saved just now. Try once more.');
+        });
+      }
 
       window.addEventListener('resize', function () {
         if (!active) return;
@@ -2373,6 +2857,16 @@
       var resetBtn = $('#stonesReset');
       if (resetBtn) resetBtn.addEventListener('click', reset);
 
+      var saveBtn = $('#stonesSave');
+      if (saveBtn) {
+        saveBtn.addEventListener('click', function () {
+          var ok = Save.fromCanvas(canvas, 'stone-stack', '#f6f0e4');
+          setText(statusEl, ok
+            ? 'Saved as a picture. Your stack will be there whenever you want to look at it.'
+            : 'The picture could not be saved just now. Try once more.');
+        });
+      }
+
       window.addEventListener('resize', function () {
         if (!active) return;
         size(true);
@@ -2582,9 +3076,553 @@
 
       var clearBtn = $('#mandalaClear');
       if (clearBtn) clearBtn.addEventListener('click', clearAll);
+
+      var saveBtn = $('#mandalaSave');
+      if (saveBtn) {
+        saveBtn.addEventListener('click', function () {
+          var ok = Save.fromSvg(svg, 'mandala', '#faf5ec');
+          setText(statusEl, ok
+            ? 'Saved as a picture. Every color you chose is in it.'
+            : 'The picture could not be saved just now. Try once more.');
+        });
+      }
     }
 
     return { init: init, enter: function () {}, leave: function () {} };
+  })();
+
+  /* ---------------------------------------------------------
+     Sound Room — an ambient mixer
+     Every layer is made here with Web Audio: filtered noise, a slow
+     LFO or two, and a few soft crackles. No files, so nothing has to
+     be downloaded and the phone's web view can play wherever a sound
+     can be started at all.
+     --------------------------------------------------------- */
+  var SoundRoom = (function () {
+    var LAYERS = [
+      { id: 'rain', name: 'Rain', base: 0.52 },
+      { id: 'wind', name: 'Wind', base: 0.44 },
+      { id: 'fire', name: 'Fire', base: 0.4 },
+      { id: 'crickets', name: 'Night crickets', base: 0.085 },
+      { id: 'brown', name: 'Brown noise', base: 0.46 },
+      { id: 'tone', name: 'Soft tone', base: 0.15 }
+    ];
+    var DEFAULTS = { rain: 40, wind: 22, fire: 0, crickets: 0, brown: 0, tone: 0 };
+    var MASTER_KEY = 'kumbi.sound.master';
+    var SLEEP_CHOICES = [0, 15, 30, 60];
+
+    var values = {};
+    var masterValue = 70;
+    var built = false;
+    var started = false;
+    var active = false;
+    var bus = null;
+    var gains = {};
+    var ctxRef = null;
+    var crackleTimer = null;
+    var popBuffer = null;
+    var sleepMinutes = 0;
+    var sleepEndsAt = 0;
+    var sleepWatch = null;
+    var sleepTimeout = null;
+    var els = {};
+
+    /* --- stored levels --- */
+
+    function keyFor(id) { return 'kumbi.sound.' + id; }
+
+    function readNum(key, fallback) {
+      var raw;
+      try { raw = window.localStorage.getItem(key); } catch (err) { return fallback; }
+      if (raw === null || raw === '') return fallback;
+      var n = Number(raw);
+      if (!isFinite(n)) return fallback;
+      return clamp(n, 0, 100);
+    }
+
+    function writeNum(key, n) {
+      try { window.localStorage.setItem(key, String(Math.round(n))); } catch (err) { /* ignore */ }
+    }
+
+    function loadValues() {
+      for (var i = 0; i < LAYERS.length; i++) {
+        values[LAYERS[i].id] = readNum(keyFor(LAYERS[i].id), DEFAULTS[LAYERS[i].id]);
+      }
+      masterValue = readNum(MASTER_KEY, 70);
+    }
+
+    function levelFromPercent(percent, base) {
+      var t = clamp(percent, 0, 100) / 100;
+      return Math.pow(t, 1.6) * base;
+    }
+
+    function levelFor(id) {
+      for (var i = 0; i < LAYERS.length; i++) {
+        if (LAYERS[i].id === id) return levelFromPercent(values[id], LAYERS[i].base);
+      }
+      return 0;
+    }
+
+    /* --- the sounds themselves --- */
+
+    function noiseBuffer(c, seconds, brown) {
+      var len = Math.floor(c.sampleRate * seconds);
+      var buffer = c.createBuffer(1, len, c.sampleRate);
+      var data = buffer.getChannelData(0);
+      var last = 0;
+      for (var i = 0; i < len; i++) {
+        var white = Math.random() * 2 - 1;
+        if (brown) {
+          last = (last + 0.02 * white) / 1.02;
+          data[i] = last * 3.4;
+        } else {
+          data[i] = white * 0.55;
+        }
+      }
+      return buffer;
+    }
+
+    function popBufferFor(c) {
+      var len = Math.floor(c.sampleRate * 0.05);
+      var buffer = c.createBuffer(1, len, c.sampleRate);
+      var data = buffer.getChannelData(0);
+      for (var i = 0; i < len; i++) {
+        var t = i / len;
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 3.4);
+      }
+      return buffer;
+    }
+
+    function looped(c, buffer) {
+      var src = c.createBufferSource();
+      src.buffer = buffer;
+      src.loop = true;
+      return src;
+    }
+
+    function filter(c, type, freq, q) {
+      var f = c.createBiquadFilter();
+      f.type = type;
+      f.frequency.value = freq;
+      if (q) f.Q.value = q;
+      return f;
+    }
+
+    function voice(c, id) {
+      var g = c.createGain();
+      g.gain.value = 0.0001;
+      g.connect(bus);
+      gains[id] = g;
+      return g;
+    }
+
+    function build() {
+      var c = Sound.ctx();
+      var master = Sound.bus();
+      if (!c || !master || built) return false;
+      built = true;
+      ctxRef = c;
+      popBuffer = popBufferFor(c);
+
+      bus = c.createGain();
+      bus.gain.value = Math.max(0.0001, levelFromPercent(masterValue, 1));
+      bus.connect(master);
+
+      var white = noiseBuffer(c, 4, false);
+      var brown = noiseBuffer(c, 6, true);
+
+      // Rain: white noise through a high pass and a soft top end.
+      var rainGain = voice(c, 'rain');
+      var rainSrc = looped(c, white);
+      var rainHp = filter(c, 'highpass', 430, 0.6);
+      var rainLp = filter(c, 'lowpass', 7800, 0.5);
+      rainSrc.connect(rainHp);
+      rainHp.connect(rainLp);
+      rainLp.connect(rainGain);
+      rainSrc.start();
+
+      // Wind: low, wide noise whose filter opens and closes very slowly.
+      var windGain = voice(c, 'wind');
+      var windSrc = looped(c, white);
+      var windLp = filter(c, 'lowpass', 560, 0.9);
+      var windLfo = c.createOscillator();
+      windLfo.type = 'sine';
+      windLfo.frequency.value = 0.055;
+      var windDepth = c.createGain();
+      windDepth.gain.value = 240;
+      windLfo.connect(windDepth);
+      windDepth.connect(windLp.frequency);
+      windLfo.start();
+      var windBody = filter(c, 'highpass', 90, 0.6);
+      windSrc.connect(windBody);
+      windBody.connect(windLp);
+      windLp.connect(windGain);
+      windSrc.start();
+
+      // Fire: a low rumble, with small crackles laid over it now and then.
+      var fireGain = voice(c, 'fire');
+      var fireSrc = looped(c, white);
+      var fireLp = filter(c, 'lowpass', 880, 0.7);
+      fireSrc.connect(fireLp);
+      fireLp.connect(fireGain);
+      fireSrc.start();
+
+      // Night crickets: two high tones, pulsed quickly and swelled slowly.
+      var cricketGain = voice(c, 'crickets');
+      var cricketTone = c.createOscillator();
+      cricketTone.type = 'sine';
+      cricketTone.frequency.value = 4280;
+      var cricketTone2 = c.createOscillator();
+      cricketTone2.type = 'sine';
+      cricketTone2.frequency.value = 5120;
+      var cricketSecond = c.createGain();
+      cricketSecond.gain.value = 0.42;
+      var pulse = c.createGain();
+      pulse.gain.value = 0.5;
+      var pulseLfo = c.createOscillator();
+      pulseLfo.type = 'sine';
+      pulseLfo.frequency.value = 7.2;
+      var pulseDepth = c.createGain();
+      pulseDepth.gain.value = 0.46;
+      pulseLfo.connect(pulseDepth);
+      pulseDepth.connect(pulse.gain);
+      pulseLfo.start();
+      var swell = c.createGain();
+      swell.gain.value = 0.5;
+      var swellLfo = c.createOscillator();
+      swellLfo.type = 'sine';
+      swellLfo.frequency.value = 0.12;
+      var swellDepth = c.createGain();
+      swellDepth.gain.value = 0.42;
+      swellLfo.connect(swellDepth);
+      swellDepth.connect(swell.gain);
+      swellLfo.start();
+      var cricketSoft = filter(c, 'lowpass', 6400, 0.5);
+      cricketTone.connect(pulse);
+      cricketTone2.connect(cricketSecond);
+      cricketSecond.connect(pulse);
+      pulse.connect(swell);
+      swell.connect(cricketSoft);
+      cricketSoft.connect(cricketGain);
+      cricketTone.start();
+      cricketTone2.start();
+
+      // Brown noise: the soft, deep one.
+      var brownGain = voice(c, 'brown');
+      var brownSrc = looped(c, brown);
+      var brownLp = filter(c, 'lowpass', 300, 0.7);
+      brownSrc.connect(brownLp);
+      brownLp.connect(brownGain);
+      brownSrc.start();
+
+      // Soft tone: a warm two-note hum.
+      var toneGain = voice(c, 'tone');
+      var toneFilter = filter(c, 'lowpass', 820, 0.6);
+      var toneA = c.createOscillator();
+      toneA.type = 'sine';
+      toneA.frequency.value = 174.0;
+      var toneB = c.createOscillator();
+      toneB.type = 'sine';
+      toneB.frequency.value = 261.63;
+      var toneBLevel = c.createGain();
+      toneBLevel.gain.value = 0.45;
+      toneA.connect(toneFilter);
+      toneB.connect(toneBLevel);
+      toneBLevel.connect(toneFilter);
+      toneFilter.connect(toneGain);
+      toneA.start();
+      toneB.start();
+
+      return true;
+    }
+
+    function applyAll() {
+      if (!ctxRef) return;
+      var t = ctxRef.currentTime;
+      for (var i = 0; i < LAYERS.length; i++) {
+        var id = LAYERS[i].id;
+        if (gains[id]) gains[id].gain.setTargetAtTime(levelFor(id), t, 0.22);
+      }
+    }
+
+    function scheduleCrackle() {
+      if (crackleTimer) return;
+      crackleTimer = window.setTimeout(crackle, rand(120, 420));
+    }
+
+    function crackle() {
+      crackleTimer = null;
+      if (!started || !ctxRef || !gains.fire) return;
+      var v = values.fire;
+      if (v > 1) {
+        try {
+          var c = ctxRef;
+          var src = c.createBufferSource();
+          src.buffer = popBuffer;
+          var f = filter(c, 'bandpass', rand(950, 2700), 1.1);
+          var g = c.createGain();
+          g.gain.value = 0.14 * Math.pow(v / 100, 0.8);
+          src.connect(f);
+          f.connect(g);
+          g.connect(gains.fire);
+          src.start();
+        } catch (err) { /* ignore a missed crackle */ }
+      }
+      crackleTimer = window.setTimeout(crackle, rand(90, 430));
+    }
+
+    function stopCrackle() {
+      if (crackleTimer) {
+        window.clearTimeout(crackleTimer);
+        crackleTimer = null;
+      }
+    }
+
+    /* --- starting and stopping --- */
+
+    function ensureStarted() {
+      if (started) return true;
+      var c = Sound.ctx();
+      if (!c) {
+        if (els.startBtn) els.startBtn.hidden = true;
+        if (els.beginNote) {
+          els.beginNote.textContent = 'This browser cannot make these sounds, so the room may stay silent here. The home music still plays.';
+        }
+        return false;
+      }
+      if (!Sound.isEnabled()) {
+        Sound.setEnabled(true);
+        setSoundUI(true);
+      }
+      if (!build()) return false;
+      started = true;
+      bus.gain.cancelScheduledValues(c.currentTime);
+      bus.gain.setValueAtTime(Math.max(bus.gain.value, 0.0001), c.currentTime);
+      bus.gain.linearRampToValueAtTime(Math.max(0.0001, levelFromPercent(masterValue, 1)), c.currentTime + 1.2);
+      applyAll();
+      scheduleCrackle();
+      if (els.begin) els.begin.hidden = true;
+      return true;
+    }
+
+    function stopRoom(fade) {
+      window.clearTimeout(sleepTimeout);
+      sleepTimeout = null;
+      if (sleepWatch) {
+        window.clearInterval(sleepWatch);
+        sleepWatch = null;
+      }
+      sleepMinutes = 0;
+      sleepEndsAt = 0;
+      stopCrackle();
+      if (bus && ctxRef) {
+        var t = ctxRef.currentTime;
+        bus.gain.cancelScheduledValues(t);
+        bus.gain.setValueAtTime(Math.max(bus.gain.value, 0.0001), t);
+        bus.gain.linearRampToValueAtTime(0.0001, t + (fade === undefined ? 0.9 : fade));
+      }
+      started = false;
+      Sound.setHomeHold(false);
+      if (els.begin) els.begin.hidden = false;
+      updateSleepUI();
+    }
+
+    /* --- the sleep timer --- */
+
+    function setSleep(minutes) {
+      var min = Number(minutes) || 0;
+      window.clearTimeout(sleepTimeout);
+      sleepTimeout = null;
+      if (sleepWatch) {
+        window.clearInterval(sleepWatch);
+        sleepWatch = null;
+      }
+      sleepMinutes = min;
+
+      if (!min) {
+        sleepEndsAt = 0;
+        if (started && bus && ctxRef) {
+          var now = ctxRef.currentTime;
+          bus.gain.cancelScheduledValues(now);
+          bus.gain.setValueAtTime(Math.max(bus.gain.value, 0.0001), now);
+          bus.gain.linearRampToValueAtTime(Math.max(0.0001, levelFromPercent(masterValue, 1)), now + 0.8);
+        }
+        updateSleepUI();
+        return;
+      }
+
+      if (!ensureStarted()) {
+        sleepMinutes = 0;
+        updateSleepUI();
+        return;
+      }
+
+      var c = ctxRef;
+      var total = min * 60;
+      var fade = Math.min(50, total * 0.3);
+      var level = Math.max(0.0001, levelFromPercent(masterValue, 1));
+      var t = c.currentTime;
+      sleepEndsAt = Date.now() + total * 1000;
+      bus.gain.cancelScheduledValues(t);
+      bus.gain.setValueAtTime(Math.max(bus.gain.value, 0.0001), t);
+      bus.gain.setValueAtTime(Math.max(bus.gain.value, 0.0001), t + (total - fade));
+      bus.gain.linearRampToValueAtTime(0.0001, t + total);
+      if (level <= 0) level = 0.0001;
+
+      sleepTimeout = window.setTimeout(function () {
+        sleepTimeout = null;
+        stopRoom(0.2);
+        if (els.sleepStatus) els.sleepStatus.textContent = 'The room has gone quiet. Sleep well.';
+      }, total * 1000 + 300);
+
+      sleepWatch = window.setInterval(paintSleepStatus, 1000);
+      updateSleepUI();
+    }
+
+    function paintSleepStatus() {
+      if (!els.sleepStatus) return;
+      if (!sleepMinutes || !sleepEndsAt) {
+        els.sleepStatus.textContent = '';
+        return;
+      }
+      var left = Math.max(0, Math.round((sleepEndsAt - Date.now()) / 1000));
+      var m = Math.floor(left / 60);
+      var s = left % 60;
+      els.sleepStatus.textContent = 'Fading out in ' + m + ':' + (s < 10 ? '0' + s : s) + '.';
+    }
+
+    function updateSleepUI() {
+      if (!els.choices) return;
+      $$('.sleep-option', els.choices).forEach(function (btn) {
+        var on = Number(btn.getAttribute('data-min')) === sleepMinutes;
+        btn.classList.toggle('is-on', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      paintSleepStatus();
+    }
+
+    /* --- the screen's controls --- */
+
+    function paintSlider(input, value) {
+      if (!input) return;
+      input.value = String(Math.round(value));
+      input.style.setProperty('--fill', Math.round(value) + '%');
+    }
+
+    function setLayer(id, raw) {
+      var v = clamp(Number(raw) || 0, 0, 100);
+      values[id] = v;
+      paintSlider($('#mix-' + id), v);
+      setText($('#mixval-' + id), String(Math.round(v)));
+      if (!started) ensureStarted();
+      if (gains[id] && ctxRef) {
+        gains[id].gain.setTargetAtTime(levelFor(id), ctxRef.currentTime, 0.25);
+      }
+    }
+
+    function setMaster(raw) {
+      masterValue = clamp(Number(raw) || 0, 0, 100);
+      paintSlider(els.master, masterValue);
+      setText(els.masterValue, String(Math.round(masterValue)));
+      if (!started) ensureStarted();
+      if (bus && ctxRef) {
+        bus.gain.setTargetAtTime(Math.max(0.0001, levelFromPercent(masterValue, 1)), ctxRef.currentTime, 0.2);
+      }
+    }
+
+    function buildUI() {
+      if (!els.mixer) return;
+      els.mixer.innerHTML = '';
+
+      LAYERS.forEach(function (layer) {
+        var row = document.createElement('div');
+        row.className = 'mixer-row';
+        row.innerHTML =
+          '<div class="mixer-row__top">' +
+          '<label class="mixer-row__name" for="mix-' + layer.id + '">' + layer.name + '</label>' +
+          '<span class="mixer-row__value" id="mixval-' + layer.id + '">0</span>' +
+          '</div>' +
+          '<input class="mix-slider" id="mix-' + layer.id + '" type="range" min="0" max="100" step="1" value="0" aria-label="' + layer.name + ' volume">';
+        els.mixer.appendChild(row);
+
+        var input = row.querySelector('.mix-slider');
+        paintSlider(input, values[layer.id]);
+        setText(row.querySelector('.mixer-row__value'), String(Math.round(values[layer.id])));
+
+        input.addEventListener('input', function () { setLayer(layer.id, input.value); });
+        input.addEventListener('change', function () { writeNum(keyFor(layer.id), Number(input.value)); });
+      });
+
+      if (els.choices) {
+        els.choices.innerHTML = '';
+        SLEEP_CHOICES.forEach(function (min) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sleep-option';
+          btn.setAttribute('data-min', String(min));
+          btn.setAttribute('aria-pressed', 'false');
+          btn.textContent = min ? min + ' min' : 'Off';
+          btn.addEventListener('click', function () { setSleep(min); });
+          els.choices.appendChild(btn);
+        });
+      }
+
+      if (els.master) {
+        paintSlider(els.master, masterValue);
+        setText(els.masterValue, String(Math.round(masterValue)));
+        els.master.addEventListener('input', function () { setMaster(els.master.value); });
+        els.master.addEventListener('change', function () { writeNum(MASTER_KEY, Number(els.master.value)); });
+      }
+
+      updateSleepUI();
+    }
+
+    function init() {
+      els.mixer = $('#mixer');
+      els.master = $('#mixMaster');
+      els.masterValue = $('#mixMasterValue');
+      els.choices = $('#sleepOptions');
+      els.sleepStatus = $('#sleepStatus');
+      els.begin = $('#mixerBegin');
+      els.beginNote = $('#mixerBeginNote');
+      els.startBtn = $('#mixerStart');
+      if (!els.mixer) return;
+
+      loadValues();
+      buildUI();
+
+      if (els.startBtn) {
+        els.startBtn.addEventListener('click', function () { ensureStarted(); });
+      }
+
+      Sound.onChange(function (on) {
+        if (on) return;
+        if (sleepMinutes) setSleep(0);
+      });
+    }
+
+    function enter() {
+      active = true;
+      if (!built) return;
+      var c = Sound.ctx();
+      if (started && c && c.state === 'suspended' && c.resume) {
+        try { c.resume(); } catch (err) { /* ignore */ }
+      }
+    }
+
+    function leave() {
+      active = false;
+      if (!started) return;
+      // A room set to fade on its own keeps playing after the screen changes;
+      // otherwise leaving quiets it so nothing competes with the home music.
+      if (sleepMinutes > 0) {
+        Sound.setHomeHold(true);
+        return;
+      }
+      stopRoom();
+    }
+
+    return { init: init, enter: enter, leave: leave };
   })();
 
   /* ---------------------------------------------------------
@@ -2621,11 +3659,15 @@
     if (mod.enter) mod.enter();
     entered[name] = true;
 
+    // A quiet note of where they were last, for the home screen.
+    if (name === 'home') LastPlay.render();
+    else LastPlay.remember(name);
+
     document.title = mod.title ? mod.title + ' · Kumbi Mind Sanctuary' : 'Kumbi · Mind Sanctuary';
 
     if (mod.el) {
       try {
-        window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+        window.scrollTo({ top: 0, behavior: motionOff() ? 'auto' : 'smooth' });
       } catch (err) {
         window.scrollTo(0, 0);
       }
@@ -2644,8 +3686,11 @@
   }
 
   function init() {
+    Calm.init();
     initSoundUI();
     MusicHint.init();
+    Arrival.init();
+    LastPlay.render();
 
     Hue.init();
     Memory.init();
@@ -2656,6 +3701,7 @@
     Untangle.init();
     Stones.init();
     Mandala.init();
+    SoundRoom.init();
 
     views.home = { el: $('#view-home'), title: '', enter: function () {}, leave: function () {} };
     views.sand = { el: $('#view-sand'), title: 'Sand Garden', enter: Sand.enter, leave: Sand.leave };
@@ -2667,6 +3713,7 @@
     views.memory = { el: $('#view-memory'), title: 'Calm Memory', enter: Memory.enter, leave: Memory.leave };
     views.release = { el: $('#view-release'), title: 'Let It Go', enter: Release.enter, leave: Release.leave };
     views.breath = { el: $('#view-breath'), title: 'Breathe', enter: Breath.enter, leave: Breath.leave };
+    views.sound = { el: $('#view-sound'), title: 'Sound Room', enter: SoundRoom.enter, leave: SoundRoom.leave };
 
     window.addEventListener('hashchange', route);
     route();
