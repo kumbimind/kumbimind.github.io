@@ -1409,12 +1409,10 @@ button {
   display: grid;
   justify-items: center;
   gap: 10px;
-  padding: clamp(18px, 4vw, 28px) 16px;
-  margin-bottom: 6px;
+  padding: 2px 0 20px;
+  margin-bottom: 4px;
   text-align: center;
-  border-radius: 20px;
-  background: linear-gradient(180deg, rgba(255, 253, 248, 0.85), rgba(233, 238, 228, 0.55));
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-bottom: 1px solid var(--line);
 }
 
 .mixer-begin__note {

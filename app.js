@@ -2110,7 +2110,7 @@
         beads.push({
           x: rand(12, Math.max(20, w - 12)),
           y: rand(24, Math.max(34, h - 60)),
-          r: rand(1.5, 3.3),
+          r: rand(1.3, 2.7),
           vy: 0,
           wob: rand(0, 6.28),
           wait: rand(0, 8)
@@ -2134,7 +2134,7 @@
           b.y = rand(18, Math.max(30, h * 0.32));
           b.vy = 0;
           b.wait = rand(2, 9);
-          b.r = rand(1.5, 3.3);
+          b.r = rand(1.3, 2.7);
         }
       }
     }
@@ -2153,7 +2153,7 @@
         ctx.clip();
         if (bg) {
           var src = rr * 2.6;
-          ctx.globalAlpha = 0.42;
+          ctx.globalAlpha = 0.3;
           ctx.drawImage(
             bg,
             (b.x - src * 0.5) * sc, (b.y - src * 0.5) * sc, src * sc, src * sc,
@@ -2163,8 +2163,8 @@
         }
         var glow = ctx.createRadialGradient(b.x - rr * 0.3, b.y - rr * 0.35, 0, b.x, b.y, rr);
         glow.addColorStop(0, 'rgba(255,255,255,0.5)');
-        glow.addColorStop(0.62, 'rgba(255,255,255,0.16)');
-        glow.addColorStop(1, 'rgba(255,255,255,0)');
+        glow.addColorStop(0.6, 'rgba(255,255,255,0.26)');
+        glow.addColorStop(1, 'rgba(255,255,255,0.14)');
         ctx.fillStyle = glow;
         ctx.fillRect(b.x - rr, b.y - rr, rr * 2, rr * 2);
         ctx.restore();
