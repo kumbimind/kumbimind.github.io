@@ -48,7 +48,9 @@
 
   function fitCanvas(canvas) {
     var rect = canvas.getBoundingClientRect();
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Draw at the screen's own density (up to 2.5x) so lines and sand stay
+    // crisp rather than soft, without spending memory a phone does not have.
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     var w = Math.max(1, Math.round(canvas.clientWidth || rect.width));
     var h = Math.max(1, Math.round(canvas.clientHeight || rect.height));
     var pw = Math.round(w * dpr);
@@ -59,7 +61,16 @@
     }
     var ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
     return { w: w, h: h, dpr: dpr, ctx: ctx };
+  }
+
+  // A page that is put away should not keep drawing.
+  function onVisibility(fn) {
+    document.addEventListener('visibilitychange', function () {
+      fn(!document.hidden);
+    });
   }
 
   function localPoint(canvas, ev) {
@@ -1606,7 +1617,7 @@
       bctx.fillStyle = g;
       bctx.fillRect(0, 0, w, h);
 
-      var dots = Math.round((w * h) / 320);
+      var dots = Math.round((w * h) / (Calm.on() ? 620 : 320));
       for (var i = 0; i < dots; i++) {
         var alpha = Math.random() * 0.05 + 0.012;
         bctx.fillStyle = Math.random() < 0.5
@@ -1708,33 +1719,46 @@
         : 'Draw the rake slowly through the sand.');
     }
 
-    function rakeSegment(x0, y0, x1, y1) {
+    function rakeSegment(x0, y0, x1, y1, speed) {
       if (!bctx) return;
       var dx = x1 - x0;
       var dy = y1 - y0;
       var len = Math.sqrt(dx * dx + dy * dy);
-      if (len < 0.5) return;
+      if (len < 0.4) return;
       var ang = Math.atan2(dy, dx);
       var nx = Math.cos(ang + Math.PI / 2);
       var ny = Math.sin(ang + Math.PI / 2);
-      var offsets = [-9, -4.5, 0, 4.5, 9];
+      // A slow fingertip presses the rake deeper than a quick one, which
+      // leaves a finer, lighter line behind it.
+      var press = clamp(1.2 - (speed || 0) / 52, 0.3, 1);
+      var spread = 9 * (0.7 + press * 0.36);
+      var offsets = [-1, -0.52, 0, 0.52, 1];
       bctx.lineCap = 'round';
       for (var i = 0; i < offsets.length; i++) {
-        var ox = nx * offsets[i];
-        var oy = ny * offsets[i];
+        var ox = nx * offsets[i] * spread;
+        var oy = ny * offsets[i] * spread;
+        var edge = Math.abs(offsets[i]) === 1 ? 1 : 0.62;
         bctx.beginPath();
         bctx.moveTo(x0 + ox, y0 + oy);
         bctx.lineTo(x1 + ox, y1 + oy);
-        bctx.strokeStyle = 'rgba(122,96,66,0.10)';
-        bctx.lineWidth = 2.6;
+        bctx.strokeStyle = 'rgba(118, 92, 62, ' + (0.125 * press * edge).toFixed(3) + ')';
+        bctx.lineWidth = (2.1 + 1.6 * press) * (edge === 1 ? 1 : 0.85);
         bctx.stroke();
 
         bctx.beginPath();
-        bctx.moveTo(x0 + ox + 0.5, y0 + oy + 1.2);
-        bctx.lineTo(x1 + ox + 0.5, y1 + oy + 1.2);
-        bctx.strokeStyle = 'rgba(255,250,238,0.5)';
-        bctx.lineWidth = 1.5;
+        bctx.moveTo(x0 + ox + 0.6, y0 + oy + 1.4);
+        bctx.lineTo(x1 + ox + 0.6, y1 + oy + 1.4);
+        bctx.strokeStyle = 'rgba(255, 250, 238, ' + (0.46 * press * edge).toFixed(3) + ')';
+        bctx.lineWidth = 1.4;
         bctx.stroke();
+      }
+      // A few grains lift to the side of the rake.
+      if (press > 0.5 && Math.random() < 0.4) {
+        var side = Math.random() < 0.5 ? -1 : 1;
+        var gx = x1 + nx * (spread + rand(1, 6)) * side;
+        var gy = y1 + ny * (spread + rand(1, 6)) * side;
+        bctx.fillStyle = 'rgba(150, 120, 85, 0.09)';
+        bctx.fillRect(gx, gy, 1.4, 1.4);
       }
     }
 
@@ -1781,7 +1805,9 @@
       }
 
       if (!drawing || !lastPt) return;
-      rakeSegment(lastPt.x, lastPt.y, p.x, p.y);
+      var moved = distance(lastPt.x, lastPt.y, p.x, p.y);
+      if (moved < 0.6) return;
+      rakeSegment(lastPt.x, lastPt.y, p.x, p.y, moved);
       lastPt = p;
       render();
     }
@@ -1862,6 +1888,7 @@
     var fog = null;
     var fctx = null;
     var drops = [];
+    var beads = [];
     var active = false;
     var raf = null;
     var lastT = 0;
@@ -1900,6 +1927,7 @@
       buildScene();
       fillFog();
       buildDrops();
+      buildBeads();
     }
 
     function buildScene() {
@@ -2018,6 +2046,7 @@
     function buildDrops() {
       var count = Math.round((w * h) / 7800);
       count = clamp(count, 24, 90);
+      if (Calm.on()) count = Math.round(count * 0.6);
       drops = [];
       for (var i = 0; i < count; i++) {
         drops.push({
@@ -2044,6 +2073,79 @@
       }
     }
 
+    /* A few fat beads sit on the glass. Now and then one gathers enough
+       weight to run, bending the view behind it as it goes. */
+    function buildBeads() {
+      var count = clamp(Math.round((w * h) / 30000), 5, Calm.on() ? 8 : 18);
+      beads = [];
+      for (var i = 0; i < count; i++) {
+        beads.push({
+          x: rand(12, Math.max(20, w - 12)),
+          y: rand(24, Math.max(34, h - 60)),
+          r: rand(1.5, 3.3),
+          vy: 0,
+          wob: rand(0, 6.28),
+          wait: rand(0, 8)
+        });
+      }
+    }
+
+    function updateBeads(dt) {
+      for (var i = 0; i < beads.length; i++) {
+        var b = beads[i];
+        if (b.vy < 1) {
+          b.wait -= dt;
+          if (b.wait <= 0) b.vy = rand(7, 24);
+          continue;
+        }
+        b.vy += 55 * dt;
+        b.y += b.vy * dt;
+        b.x += Math.sin(b.wob + b.y * 0.045) * 9 * dt;
+        if (b.y > h - 26 || b.x < 8 || b.x > w - 8) {
+          b.x = rand(12, Math.max(20, w - 12));
+          b.y = rand(18, Math.max(30, h * 0.32));
+          b.vy = 0;
+          b.wait = rand(2, 9);
+          b.r = rand(1.5, 3.3);
+        }
+      }
+    }
+
+    function drawBeads() {
+      if (!ctx) return;
+      var sc = canvas.width / w;
+      for (var i = 0; i < beads.length; i++) {
+        var b = beads[i];
+        var rr = b.r * 1.95;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, rr, 0, Math.PI * 2);
+        ctx.clip();
+        if (bg) {
+          var src = rr * 2.8;
+          ctx.globalAlpha = 0.9;
+          ctx.drawImage(
+            bg,
+            (b.x - src * 0.5) * sc, (b.y - src * 0.5) * sc, src * sc, src * sc,
+            b.x - rr * 1.3, b.y - rr * 1.3, rr * 2.6, rr * 2.6
+          );
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = 'rgba(226, 238, 250, 0.12)';
+          ctx.fillRect(b.x - rr, b.y - rr, rr * 2, rr * 2);
+        }
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(230, 239, 248, 0.45)';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(b.x - b.r * 0.3, b.y - b.r * 0.36, Math.max(0.6, b.r * 0.36), 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.fill();
+      }
+    }
+
     function draw() {
       if (!ctx) return;
       ctx.clearRect(0, 0, w, h);
@@ -2062,6 +2164,8 @@
 
       if (fog) ctx.drawImage(fog, 0, 0, w, h);
 
+      drawBeads();
+
       var vignette = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.3, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
       vignette.addColorStop(0, 'rgba(20,26,34,0)');
       vignette.addColorStop(1, 'rgba(20,26,34,0.22)');
@@ -2076,6 +2180,7 @@
       var dt = Math.min((t - lastT) / 1000, 0.05);
       lastT = t;
       updateDrops(dt);
+      updateBeads(dt);
       draw();
     }
 
@@ -2135,6 +2240,12 @@
       statusEl = $('#rainStatus');
       resetBtn = $('#rainReset');
       soundBtn = $('#rainSoundBtn');
+
+      onVisibility(function (visible) {
+        if (!active) return;
+        if (!visible) stopLoop();
+        else if (!raf) startLoop();
+      });
 
       canvas.addEventListener('pointerdown', onDown);
       canvas.addEventListener('pointermove', onMove);
@@ -2219,6 +2330,7 @@
     var statusEl = null;
     var nextBtn = null;
     var built = false;
+    var wobbleRaf = null;
 
     function intersectionPoint(p1, p2, p3, p4) {
       var x1 = p1.x, y1 = p1.y, x2 = p2.x, y2 = p2.y;
@@ -2303,12 +2415,12 @@
               }
             }
             if (ok) {
-              nodes.push({ x: px, y: py, r: 17 });
+              nodes.push({ x: px, y: py, r: 17, phase: rand(0, 6.28), wob: 0 });
               placed = true;
             }
           }
           if (!placed) {
-            nodes.push({ x: rand(40, Math.max(50, w - 40)), y: rand(40, Math.max(50, h - 40)), r: 17 });
+            nodes.push({ x: rand(40, Math.max(50, w - 40)), y: rand(40, Math.max(50, h - 40)), r: 17, phase: rand(0, 6.28), wob: 0 });
           }
         }
         tries++;
@@ -2346,6 +2458,43 @@
       return list;
     }
 
+    // A released dot springs back into place instead of stopping dead.
+    function startWobble() {
+      if (wobbleRaf) window.cancelAnimationFrame(wobbleRaf);
+      var last = 0;
+      function step(t) {
+        if (!active || document.hidden) {
+          wobbleRaf = null;
+          return;
+        }
+        if (!last) last = t;
+        var dt = Math.min((t - last) / 1000, 0.05);
+        last = t;
+        var alive = false;
+        for (var i = 0; i < nodes.length; i++) {
+          if (nodes[i].wob > 0.004) {
+            nodes[i].wob = Math.max(0, nodes[i].wob - dt * 2.8);
+            alive = true;
+          } else {
+            nodes[i].wob = 0;
+          }
+        }
+        render();
+        wobbleRaf = alive ? window.requestAnimationFrame(step) : null;
+      }
+      wobbleRaf = window.requestAnimationFrame(step);
+    }
+
+    // Where a dot is drawn while it is still settling after a drag.
+    function nxy(n) {
+      if (!n.wob) return { x: n.x, y: n.y };
+      var t = n.wob;
+      return {
+        x: n.x + Math.sin(n.phase + t * 9) * t * 3,
+        y: n.y + Math.cos(n.phase * 1.3 + t * 7) * t * 2.2
+      };
+    }
+
     function render() {
       if (!ctx) return;
       ctx.clearRect(0, 0, w, h);
@@ -2375,18 +2524,29 @@
         var a = nodes[e[0]];
         var b = nodes[e[1]];
         if (!a || !b) continue;
+        var pa = nxy(a);
+        var pb = nxy(b);
 
         ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.strokeStyle = 'rgba(150, 110, 92, 0.16)';
+        ctx.moveTo(pa.x, pa.y);
+        ctx.lineTo(pb.x, pb.y);
+        ctx.strokeStyle = 'rgba(150, 110, 92, 0.13)';
         ctx.lineWidth = 7;
         ctx.stroke();
 
+        var thread = ctx.createLinearGradient(pa.x, pa.y, pb.x, pb.y);
+        if (marked[i]) {
+          thread.addColorStop(0, 'rgba(197, 124, 112, 0.95)');
+          thread.addColorStop(1, 'rgba(179, 150, 190, 0.9)');
+        } else {
+          thread.addColorStop(0, 'rgba(198, 142, 114, 0.5)');
+          thread.addColorStop(0.5, 'rgba(206, 156, 126, 0.9)');
+          thread.addColorStop(1, 'rgba(190, 132, 112, 0.95)');
+        }
         ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.strokeStyle = marked[i] ? 'rgba(196, 140, 120, 0.95)' : 'rgba(198, 142, 114, 0.82)';
+        ctx.moveTo(pa.x, pa.y);
+        ctx.lineTo(pb.x, pb.y);
+        ctx.strokeStyle = thread;
         ctx.lineWidth = 3;
         ctx.stroke();
       }
@@ -2404,18 +2564,19 @@
 
       for (var k = 0; k < nodes.length; k++) {
         var n = nodes[k];
+        var p = nxy(n);
         var isDrag = dragging === n;
         var isHover = hover === n;
         var r = n.r + (isDrag ? 3 : isHover ? 1.5 : 0);
 
         ctx.beginPath();
-        ctx.arc(n.x + 1, n.y + 3, r, 0, Math.PI * 2);
+        ctx.arc(p.x + 1, p.y + 3, r, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(120, 100, 78, 0.12)';
         ctx.fill();
 
         ctx.beginPath();
-        ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
-        var ng = ctx.createRadialGradient(n.x - r * 0.35, n.y - r * 0.4, 2, n.x, n.y, r);
+        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        var ng = ctx.createRadialGradient(p.x - r * 0.35, p.y - r * 0.4, 2, p.x, p.y, r);
         ng.addColorStop(0, '#fffdf8');
         ng.addColorStop(1, isDrag ? '#dfe8d5' : '#eef2e7');
         ctx.fillStyle = ng;
@@ -2425,7 +2586,7 @@
         ctx.stroke();
 
         ctx.beginPath();
-        ctx.arc(n.x, n.y, 3, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(143, 163, 126, 0.55)';
         ctx.fill();
       }
@@ -2479,8 +2640,10 @@
 
     function onUp() {
       if (!dragging) return;
+      dragging.wob = 1;
       dragging = null;
       render();
+      startWobble();
     }
 
     function reset() {
@@ -2535,6 +2698,10 @@
       active = false;
       dragging = null;
       hover = null;
+      if (wobbleRaf) {
+        window.cancelAnimationFrame(wobbleRaf);
+        wobbleRaf = null;
+      }
       if (canvas) canvas.style.cursor = 'default';
     }
 
@@ -2597,6 +2764,7 @@
         seed: rand(0, 10),
         color: colors,
         wob: 0,
+        squash: 0,
         vy: 0,
         vy0: 0,
         targetY: 0
@@ -2632,6 +2800,7 @@
     function land(stone) {
       stone.y = stone.targetY;
       stone.wob = 1;
+      stone.squash = 1;
       stack.push(stone);
       count += 1;
       updateChip();
@@ -2690,6 +2859,7 @@
 
       for (var i = 0; i < stack.length; i++) {
         if (stack[i].wob > 0) stack[i].wob = Math.max(0, stack[i].wob - dt * 2.2);
+        if (stack[i].squash) stack[i].squash = Math.max(0, stack[i].squash - dt * 3.4);
       }
 
       for (var j = toppling.length - 1; j >= 0; j--) {
@@ -2720,15 +2890,20 @@
     }
 
     function drawStoneShape(s, cx, cy, rw, rh, rot, wob) {
+      // A stone presses down for a moment as it settles, then eases back.
+      var sq = Calm.on() ? 0 : (s.squash || 0);
+      var rw2 = rw * (1 + 0.04 * sq);
+      var rh2 = rh * (1 - 0.075 * sq);
+
       ctx.save();
       ctx.beginPath();
-      ctx.ellipse(cx + 4, cy + rh * 0.62, rw * 0.95, rh * 0.28, 0, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(126, 104, 76, 0.13)';
+      ctx.ellipse(cx + 3, cy + rh2 * 0.64, rw2 * 0.98, rh2 * 0.3, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(126, 104, 76, ' + (0.1 + 0.05 * sq).toFixed(3) + ')';
       ctx.fill();
       ctx.restore();
 
-      stonePath(s, cx, cy, rw, rh, rot, wob);
-      var g = ctx.createRadialGradient(cx - rw * 0.32, cy - rh * 0.42, 2, cx, cy, rw * 1.15);
+      stonePath(s, cx, cy, rw2, rh2, rot, wob);
+      var g = ctx.createRadialGradient(cx - rw2 * 0.32, cy - rh2 * 0.42, 2, cx, cy, rw2 * 1.15);
       g.addColorStop(0, s.color.light);
       g.addColorStop(0.55, s.color.base);
       g.addColorStop(1, s.color.dark);
@@ -2739,7 +2914,7 @@
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.ellipse(cx - rw * 0.26, cy - rh * 0.34, rw * 0.3, rh * 0.18, -0.35, 0, Math.PI * 2);
+      ctx.ellipse(cx - rw2 * 0.26, cy - rh2 * 0.34, rw2 * 0.3, rh2 * 0.18, -0.35, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(255,255,255,0.26)';
       ctx.fill();
     }
@@ -2869,8 +3044,37 @@
 
       window.addEventListener('resize', function () {
         if (!active) return;
+        var oldW = w;
+        var oldH = h;
         size(true);
-        reset();
+        if (!oldW || !oldH) return;
+        // Keep the stack that was built instead of starting over.
+        var kx = w / oldW;
+        var ky = h / oldH;
+        for (var i = 0; i < stack.length; i++) {
+          stack[i].x *= kx;
+          stack[i].y *= ky;
+          stack[i].w *= kx;
+          stack[i].h *= ky;
+        }
+        if (current) {
+          current.x *= kx;
+          current.y *= ky;
+          current.w *= kx;
+          current.h *= ky;
+        }
+        updateChip();
+      });
+
+      onVisibility(function (visible) {
+        if (!active) return;
+        if (!visible) {
+          if (raf) window.cancelAnimationFrame(raf);
+          raf = null;
+        } else if (!raf) {
+          lastT = 0;
+          raf = window.requestAnimationFrame(tick);
+        }
       });
     }
 
@@ -2910,6 +3114,8 @@
     var statusEl = null;
     var currentColor = COLORS[0];
     var total = 0;
+    var symmetry = true;
+    var symBtn = null;
 
     function el(name, attrs) {
       var node = document.createElementNS('http://www.w3.org/2000/svg', name);
@@ -2952,6 +3158,7 @@
       function petalRing(radius, countPetals, rx, ry, offset) {
         for (var i = 0; i < countPetals; i++) {
           var angle = (360 / countPetals) * i + (offset || 0);
+          var mirror = (countPetals - i) % countPetals;
           var petal = el('ellipse', {
             cx: 200,
             cy: 200 - radius,
@@ -2959,6 +3166,7 @@
             ry: ry,
             fill: 'rgba(255,255,255,0)',
             transform: 'rotate(' + angle.toFixed(2) + ' 200 200)',
+            'data-sym': 'p' + radius + '-' + Math.min(i, mirror),
             'class': 'piece'
           });
           svg.appendChild(petal);
@@ -2968,14 +3176,14 @@
 
       var center = el('circle', {
         cx: 200, cy: 200, r: 30,
-        fill: 'rgba(255,255,255,0)', 'class': 'piece'
+        fill: 'rgba(255,255,255,0)', 'data-sym': 'c0', 'class': 'piece'
       });
       svg.appendChild(center);
       total += 1;
 
       var centerDot = el('circle', {
         cx: 200, cy: 200, r: 12,
-        fill: 'rgba(255,255,255,0)', 'class': 'piece'
+        fill: 'rgba(255,255,255,0)', 'data-sym': 'c1', 'class': 'piece'
       });
       svg.appendChild(centerDot);
       total += 1;
@@ -2990,7 +3198,9 @@
           cx: 200 + Math.cos(da) * 178,
           cy: 200 + Math.sin(da) * 178,
           r: 6,
-          fill: 'rgba(255,255,255,0)', 'class': 'piece'
+          fill: 'rgba(255,255,255,0)',
+          'data-sym': 'd' + Math.min(d, (24 - d) % 24),
+          'class': 'piece'
         });
         svg.appendChild(dot);
         total += 1;
@@ -3036,10 +3246,7 @@
       return $$('.piece.is-filled', svg).length;
     }
 
-    function onSvgClick(ev) {
-      var piece = ev.target;
-      if (!piece || !piece.classList || !piece.classList.contains('piece')) return;
-
+    function paintPiece(piece) {
       if (currentColor === 'erase') {
         piece.setAttribute('fill', 'rgba(255,255,255,0)');
         piece.classList.remove('is-filled');
@@ -3047,6 +3254,20 @@
         piece.setAttribute('fill', currentColor);
         piece.classList.add('is-filled');
       }
+      // A moment of softness, as if the color were soaking into paper.
+      if (!motionOff()) {
+        piece.classList.add('is-bleeding');
+        window.setTimeout(function () { piece.classList.remove('is-bleeding'); }, 420);
+      }
+    }
+
+    function onSvgClick(ev) {
+      var piece = ev.target;
+      if (!piece || !piece.classList || !piece.classList.contains('piece')) return;
+
+      var group = symmetry ? piece.getAttribute('data-sym') : null;
+      var targets = group ? $$('.piece[data-sym="' + group + '"]', svg) : [piece];
+      for (var i = 0; i < targets.length; i++) paintPiece(targets[i]);
 
       Sound.chime(rand(620, 760), 0.7, 0.03);
 
@@ -3076,6 +3297,18 @@
 
       var clearBtn = $('#mandalaClear');
       if (clearBtn) clearBtn.addEventListener('click', clearAll);
+
+      symBtn = $('#mandalaSym');
+      if (symBtn) {
+        symBtn.addEventListener('click', function () {
+          symmetry = !symmetry;
+          symBtn.setAttribute('aria-pressed', symmetry ? 'true' : 'false');
+          symBtn.textContent = symmetry ? 'Paint both sides' : 'Paint one side';
+          setText(statusEl, symmetry
+            ? 'A tap will color the matching shape on the other side too.'
+            : 'Each shape is colored on its own now.');
+        });
+      }
 
       var saveBtn = $('#mandalaSave');
       if (saveBtn) {

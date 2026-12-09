@@ -1787,3 +1787,119 @@ html.is-calm .breath-circle { transition-timing-function: linear; }
   .arrival-chip { padding: 7px 13px; font-size: 0.8rem; }
   .pattern-chip { padding: 7px 12px; font-size: 0.78rem; }
 }
+
+/* =========================================================
+   A finer finish — shared materials, then small touches on each
+   activity. Nothing moves further than a fingertip does.
+   ========================================================= */
+
+:root {
+  --lift-sm: 0 8px 18px -14px rgba(88, 74, 54, 0.55);
+  --lift-md: 0 18px 34px -26px rgba(88, 74, 54, 0.7);
+  --lift-lg: 0 30px 60px -44px rgba(88, 74, 54, 0.8);
+  --sheen: radial-gradient(130% 80% at 18% -14%, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0) 62%);
+  --radius-card: 22px;
+  --radius-panel: 26px;
+}
+
+/* More air around each activity's heading. */
+.activity {
+  padding: clamp(20px, 3.8vw, 38px);
+  border-radius: var(--radius-panel);
+}
+
+.activity__head {
+  margin-bottom: clamp(18px, 2.8vw, 26px);
+}
+
+.activity__title {
+  letter-spacing: -0.006em;
+}
+
+.activity__desc {
+  line-height: 1.8;
+}
+
+/* A soft sheen across every garden card, and a slightly deeper lift. */
+.garden-card {
+  border-radius: var(--radius-card);
+}
+
+.garden-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--sheen);
+  pointer-events: none;
+}
+
+.garden-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--lift-lg);
+}
+
+/* ---------- Hue Harmony: a satin finish on each tile ---------- */
+
+.tile {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 46%, rgba(70, 60, 45, 0.05));
+  transition: background-color 0.6s var(--ease), transform 0.3s var(--ease),
+    box-shadow 0.3s var(--ease);
+}
+
+.hue-board.is-solved .tile:nth-child(2n) { animation-delay: 0.14s; }
+.hue-board.is-solved .tile:nth-child(3n) { animation-delay: 0.26s; }
+
+/* ---------- Calm Memory: a little more presence ---------- */
+
+.card__face--front {
+  box-shadow: var(--lift-sm);
+}
+
+.card.is-matched .card__face--front {
+  box-shadow: 0 0 0 1px rgba(143, 163, 126, 0.4), 0 0 22px -6px rgba(207, 224, 186, 0.9);
+}
+
+/* ---------- Mandala: paper under the color ---------- */
+
+.mandala {
+  position: relative;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0) 58%),
+    radial-gradient(circle at 72% 82%, rgba(232, 224, 203, 0.4), rgba(255, 255, 255, 0) 52%);
+}
+
+.mandala__art .piece {
+  transition: fill 0.45s var(--ease), stroke 0.25s var(--ease), filter 0.22s var(--ease);
+}
+
+.mandala__art .piece.is-bleeding {
+  -webkit-filter: blur(1.4px);
+  filter: blur(1.4px);
+}
+
+/* ---------- Rainy window: a deeper frame ---------- */
+
+.stage--rain {
+  box-shadow: 0 26px 50px -40px rgba(40, 52, 68, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- Sound Room: the value reads as a level ---------- */
+
+.mixer-row__value {
+  min-width: 2.4em;
+  text-align: right;
+}
+
+html.is-calm .mix-slider,
+html.is-calm .mix-slider::-webkit-slider-thumb,
+html.is-calm .mix-slider::-moz-range-thumb {
+  transition-duration: 0.01s;
+}
+
+@media (max-width: 420px) {
+  .activity {
+    padding: 18px 15px 20px;
+  }
+}
