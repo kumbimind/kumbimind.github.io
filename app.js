@@ -1602,9 +1602,19 @@
       ctx = m.ctx;
 
       // Keep whatever was raked if the window is only changing shape.
-      var prevBase = (base && hasSand && base.width) ? base : null;
-      var prevW = prevBase ? prevBase.width : 0;
-      var prevH = prevBase ? prevBase.height : 0;
+      // The old bitmap is copied out first, because resizing the canvas below
+      // clears it.
+      var prevBase = null;
+      var prevW = 0;
+      var prevH = 0;
+      if (base && hasSand && base.width) {
+        prevW = base.width;
+        prevH = base.height;
+        prevBase = document.createElement('canvas');
+        prevBase.width = prevW;
+        prevBase.height = prevH;
+        try { prevBase.getContext('2d').drawImage(base, 0, 0); } catch (err) { prevBase = null; }
+      }
 
       if (!base) base = document.createElement('canvas');
       base.width = canvas.width;
@@ -2094,7 +2104,7 @@
     /* A few fat beads sit on the glass. Now and then one gathers enough
        weight to run, bending the view behind it as it goes. */
     function buildBeads() {
-      var count = clamp(Math.round((w * h) / 30000), 5, Calm.on() ? 8 : 18);
+      var count = clamp(Math.round((w * h) / 42000), 4, Calm.on() ? 6 : 12);
       beads = [];
       for (var i = 0; i < count; i++) {
         beads.push({
@@ -2134,32 +2144,39 @@
       var sc = canvas.width / w;
       for (var i = 0; i < beads.length; i++) {
         var b = beads[i];
-        var rr = b.r * 1.95;
+        var rr = b.r * 1.9;
+
+        // The water bends a little of the view behind it, then catches light.
         ctx.save();
         ctx.beginPath();
         ctx.arc(b.x, b.y, rr, 0, Math.PI * 2);
         ctx.clip();
         if (bg) {
-          var src = rr * 2.8;
-          ctx.globalAlpha = 0.9;
+          var src = rr * 2.6;
+          ctx.globalAlpha = 0.42;
           ctx.drawImage(
             bg,
             (b.x - src * 0.5) * sc, (b.y - src * 0.5) * sc, src * sc, src * sc,
-            b.x - rr * 1.3, b.y - rr * 1.3, rr * 2.6, rr * 2.6
+            b.x - rr * 1.2, b.y - rr * 1.2, rr * 2.4, rr * 2.4
           );
           ctx.globalAlpha = 1;
-          ctx.fillStyle = 'rgba(226, 238, 250, 0.12)';
-          ctx.fillRect(b.x - rr, b.y - rr, rr * 2, rr * 2);
         }
+        var glow = ctx.createRadialGradient(b.x - rr * 0.3, b.y - rr * 0.35, 0, b.x, b.y, rr);
+        glow.addColorStop(0, 'rgba(255,255,255,0.5)');
+        glow.addColorStop(0.62, 'rgba(255,255,255,0.16)');
+        glow.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(b.x - rr, b.y - rr, rr * 2, rr * 2);
         ctx.restore();
 
         ctx.beginPath();
         ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(230, 239, 248, 0.45)';
-        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.33)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
         ctx.beginPath();
-        ctx.arc(b.x - b.r * 0.3, b.y - b.r * 0.36, Math.max(0.6, b.r * 0.36), 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.arc(b.x - b.r * 0.3, b.y - b.r * 0.36, Math.max(0.6, b.r * 0.3), 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
         ctx.fill();
       }
     }
