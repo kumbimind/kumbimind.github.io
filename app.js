@@ -2764,6 +2764,7 @@
     var statusEl = null;
     var celebrated = false;
     var toppling = [];
+    var capturing = false;
 
     var PALETTE = [
       { light: '#ddd6c7', base: '#bdb6a6', dark: '#958d7c' },
@@ -2990,7 +2991,7 @@
         drawStoneShape(t, t.x, t.y, t.w / 2, t.h / 2, t.tilt, 0);
       }
 
-      if (state === 'aim' && current) {
+      if (!capturing && state === 'aim' && current) {
         var ty = restY(current);
         ctx.beginPath();
         ctx.ellipse(current.x, ty + current.h * 0.42, current.w * 0.42, 7, 0, 0, Math.PI * 2);
@@ -3008,7 +3009,7 @@
         ctx.restore();
 
         drawStoneShape(current, current.x, current.y, current.w / 2, current.h / 2, current.rot, 0);
-      } else if (current) {
+      } else if (current && !capturing) {
         drawStoneShape(current, current.x, current.y, current.w / 2, current.h / 2, current.rot, 0);
       }
     }
@@ -3070,7 +3071,13 @@
       var saveBtn = $('#stonesSave');
       if (saveBtn) {
         saveBtn.addEventListener('click', function () {
+          // The stone still in the air and its guiding line belong to the
+          // play, not to the picture, so the picture is taken without them.
+          capturing = true;
+          draw();
           var ok = Save.fromCanvas(canvas, 'stone-stack', '#f6f0e4');
+          capturing = false;
+          draw();
           setText(statusEl, ok
             ? 'Saved as a picture. Your stack will be there whenever you want to look at it.'
             : 'The picture could not be saved just now. Try once more.');
