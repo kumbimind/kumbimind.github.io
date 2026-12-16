@@ -2655,3 +2655,16 @@ html.is-calm .release-done {
   .garden-card__ribbon { font-size: 0.53rem; padding: 3px 9px; top: 11px; right: 11px; }
   .release-done__card { width: min(230px, 78%); }
 }
+
+.release-done__link {
+  margin: 10px 0 0;
+  font-size: 0.79rem;
+  color: var(--ink-soft);
+  word-break: break-all;
+  -webkit-user-select: all;
+  user-select: all;
+}
+
+.release-done__link[hidden] {
+  display: none;
+}

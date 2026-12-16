@@ -1348,6 +1348,7 @@
     var cardImg = null;
     var doneNote = null;
     var shareBtn = null;
+    var linkBox = null;
 
     var timers = [];
     var running = false;
@@ -1476,6 +1477,7 @@
       }
       if (after) after.hidden = true;
       if (done) done.hidden = true;
+      if (linkBox) linkBox.hidden = true;
       if (wrapInput) wrapInput.hidden = false;
       $$('.release-feel').forEach(function (btn) {
         btn.classList.remove('is-on');
@@ -1706,17 +1708,23 @@
 
     function copyLink() {
       var link = 'https://kumbimind.com/let-it-go/';
+      // The address is shown either way, so the button still helps where a
+      // clipboard is not open to a page (the mini-app, or a phone that says no).
+      if (linkBox) linkBox.hidden = false;
       function ok() {
         Track.event('letgo_card', { action: 'copy' });
         note('The link is copied. It opens this minute, not what you wrote.');
       }
+      function show() {
+        note('Press and hold the address to copy it.');
+      }
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(link).then(ok, fallback);
+        navigator.clipboard.writeText(link).then(ok, attempt);
         return;
       }
-      fallback();
+      attempt();
 
-      function fallback() {
+      function attempt() {
         var box = document.createElement('textarea');
         box.value = link;
         box.setAttribute('readonly', 'readonly');
@@ -1724,11 +1732,10 @@
         box.style.left = '-9999px';
         document.body.appendChild(box);
         box.select();
-        var doneOk = false;
-        try { doneOk = document.execCommand('copy'); } catch (err) { doneOk = false; }
+        var copied = false;
+        try { copied = document.execCommand('copy'); } catch (err) { copied = false; }
         if (box.parentNode) box.parentNode.removeChild(box);
-        note(doneOk ? 'The link is copied. It opens this minute, not what you wrote.'
-          : 'Copy this address instead: kumbimind.com/let-it-go');
+        if (copied) ok(); else show();
       }
     }
 
@@ -1761,6 +1768,7 @@
       cardImg = $('#releaseCardImg');
       doneNote = $('#releaseDoneNote');
       shareBtn = $('#releaseShare');
+      linkBox = $('#releaseDoneLink');
 
       input.addEventListener('input', update);
       input.addEventListener('keydown', function (ev) {
