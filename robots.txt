@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://kumbimind.github.io/sitemap.xml
+Sitemap: https://kumbimind.com/sitemap.xml
