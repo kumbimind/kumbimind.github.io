@@ -2109,3 +2109,336 @@ html.is-calm .mix-slider::-moz-range-thumb {
     padding: 18px 15px 20px;
   }
 }
+
+/* =========================================================
+   Phase 1 — plays with pages of their own, and guides
+   ========================================================= */
+
+/* ---------- A card's quiet facts, in one order everywhere ---------- */
+
+.garden-card__meta {
+  margin-top: auto;
+  padding-top: 12px;
+  font-family: var(--sans);
+  font-size: 0.705rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+}
+
+.home__guides {
+  margin: 12px 0 0;
+  font-size: 0.82rem;
+  text-align: center;
+  color: var(--ink-faint);
+}
+
+.home__guides a {
+  font-weight: 700;
+  color: var(--sage-deep);
+  text-decoration: none;
+}
+
+.home__guides span {
+  margin: 0 0.55em;
+  opacity: 0.6;
+}
+
+/* ---------- The head of a play's own page ---------- */
+
+.play {
+  margin: 0 0 clamp(16px, 3vw, 26px);
+}
+
+.play__eyebrow {
+  margin: 0 0 8px;
+  font-family: var(--sans);
+  font-size: 0.715rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sage-deep);
+}
+
+.play__title {
+  margin: 0 0 10px;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(1.66rem, 4.6vw, 2.3rem);
+  letter-spacing: -0.01em;
+  line-height: 1.28;
+}
+
+.play__lede {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 0.975rem;
+  line-height: 1.8;
+  color: var(--ink-soft);
+}
+
+.play__meta {
+  margin: 12px 0 0;
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--ink-faint);
+}
+
+/* ---------- The reading under the play ---------- */
+
+.prose {
+  max-width: 45rem;
+  margin: clamp(34px, 6vw, 62px) auto 0;
+}
+
+.prose h2 {
+  margin: 2.3rem 0 0.6rem;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(1.14rem, 2.6vw, 1.32rem);
+  color: var(--ink);
+}
+
+.prose h2:first-child {
+  margin-top: 0;
+}
+
+.prose h3 {
+  margin: 1.6rem 0 0.3rem;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 0.97rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.prose p,
+.prose li {
+  font-family: var(--sans);
+  font-size: 0.965rem;
+  line-height: 1.85;
+  color: var(--ink-soft);
+}
+
+.prose ul,
+.prose ol {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.prose li {
+  margin: 0.42rem 0;
+}
+
+.prose strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.prose a {
+  color: var(--sage-deep);
+}
+
+p.prose__note {
+  margin-top: 2.2rem;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: rgba(241, 235, 224, 0.62);
+  border: 1px solid var(--line);
+  font-size: 0.855rem;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.prose__next {
+  margin-top: 2.4rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.prose__next h2 {
+  margin-top: 0;
+}
+
+.prose__next ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prose__next li {
+  margin: 0;
+}
+
+.prose__next a {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 15px;
+  border-radius: 999px;
+  font-size: 0.845rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--sage-deep);
+  background: rgba(255, 253, 248, 0.82);
+  border: 1px solid var(--line);
+  transition: background 0.28s var(--ease), transform 0.28s var(--ease);
+}
+
+.prose__next a:hover {
+  background: #fffdf8;
+  transform: translateY(-1px);
+}
+
+/* ---------- Guides hub ---------- */
+
+.doc__eyebrow {
+  margin: 0 0 8px;
+  font-family: var(--sans);
+  font-size: 0.715rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sage-deep);
+}
+
+.guide-list {
+  display: grid;
+  gap: 14px;
+  margin: 1.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-list li {
+  margin: 0;
+}
+
+.guide-card {
+  display: block;
+  padding: 19px 21px 20px;
+  border-radius: 20px;
+  text-decoration: none;
+  color: inherit;
+  background:
+    radial-gradient(120% 90% at 100% 0%, #f2ece0 0%, rgba(255, 253, 248, 0) 60%),
+    rgba(255, 253, 248, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.32s var(--ease), box-shadow 0.32s var(--ease);
+}
+
+.guide-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.guide-card__kicker {
+  display: block;
+  margin-bottom: 5px;
+  font-family: var(--sans);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sage-deep);
+}
+
+.guide-card__title {
+  display: block;
+  margin-bottom: 5px;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 1.07rem;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.guide-card__desc {
+  display: block;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.guide-card__meta {
+  display: block;
+  margin-top: 9px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--ink-faint);
+}
+
+/* ---------- A guide article ---------- */
+
+.guide-cta {
+  margin: 2.4rem 0 0;
+  padding: 20px 22px;
+  border-radius: 20px;
+  background:
+    radial-gradient(120% 100% at 0% 0%, #eef2e3 0%, rgba(238, 242, 227, 0) 65%),
+    rgba(255, 253, 248, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: var(--shadow-sm);
+}
+
+.guide-cta p {
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+p.guide-cta__title {
+  margin: 0 0 6px;
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+a.guide-cta__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  padding: 9px 19px;
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 0.885rem;
+  font-weight: 700;
+  text-decoration: none;
+  color: #fdfcf7;
+  background: linear-gradient(150deg, var(--sage), var(--sage-deep));
+  box-shadow: 0 12px 24px -18px rgba(67, 84, 56, 0.9);
+}
+
+.doc__next {
+  margin-top: 2.6rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.doc__next h2 {
+  margin-top: 0;
+}
+
+.doc__next ul {
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 420px) {
+  .garden-card__meta {
+    padding-top: 9px;
+    font-size: 0.665rem;
+  }
+
+  .play__lede {
+    font-size: 0.93rem;
+  }
+}

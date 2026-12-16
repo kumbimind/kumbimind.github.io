@@ -213,13 +213,20 @@
 
     /* --- the home screen's ambient track (an <audio> element) --- */
 
+    // Plays live in their own folder (/sand-garden/ and so on), so a page
+    // there says where the site root is with data-base="../".
+    function basePath() {
+      var b = document.body ? document.body.getAttribute('data-base') : '';
+      return b || '';
+    }
+
     function homeEl() {
       if (homeAudio) return homeAudio;
       homeAudio = document.getElementById('homeMusic');
       if (!homeAudio) {
         homeAudio = document.createElement('audio');
         homeAudio.id = 'homeMusic';
-        homeAudio.src = 'audio/home-ambient.mp3';
+        homeAudio.src = basePath() + 'audio/home-ambient.mp3';
         homeAudio.preload = 'auto';
         homeAudio.setAttribute('playsinline', '');
         homeAudio.setAttribute('aria-hidden', 'true');
@@ -491,6 +498,11 @@
       breathStop: breathStop,
       onViewChange: onViewChange,
       setHomeHold: setHomeHold,
+      // A page that holds one play has no home screen for the track to belong to.
+      setHomeWanted: function (wanted) {
+        homeWanted = !!wanted;
+        if (!homeWanted) homeStop();
+      },
       ctx: function () { return ensure(); },
       bus: function () { if (!ensure() || !master) return null; return master; },
       isHomeHeld: function () { return homeHeld; },
@@ -708,9 +720,10 @@
 
       var mood = chosen ? moodId(chosen) : null;
       var picks = mood ? mood.picks : [];
-      $$('.garden-card').forEach(function (card) {
-        var href = (card.getAttribute('href') || '').replace('#', '');
-        var hit = picks.indexOf(href) !== -1;
+      var cards = $$('.garden-card');
+      cards.forEach(function (card) {
+        var view = card.getAttribute('data-activity') || '';
+        var hit = picks.indexOf(view) !== -1;
         card.classList.toggle('is-suggested', hit);
         var flag = card.querySelector('.garden-card__flag');
         if (hit && !flag) {
@@ -722,6 +735,25 @@
           flag.parentNode.removeChild(flag);
         }
       });
+
+      // The plays that suit the answer come first, so the recommendation is a
+      // real order and not only a mark. Clearing the answer puts them back.
+      var grid = $('.garden-grid');
+      if (grid) {
+        var order = cards.slice();
+        if (picks.length) {
+          order = picks.map(function (view) {
+            for (var i = 0; i < cards.length; i++) {
+              if (cards[i].getAttribute('data-activity') === view) return cards[i];
+            }
+            return null;
+          }).filter(function (card) { return !!card; });
+          cards.forEach(function (card) {
+            if (order.indexOf(card) === -1) order.push(card);
+          });
+        }
+        for (var i = 0; i < order.length; i++) grid.appendChild(order[i]);
+      }
 
       if (note) note.hidden = !mood;
     }
@@ -808,7 +840,8 @@
         line.hidden = true;
         return;
       }
-      link.href = '#' + name;
+      link.href = VIEW_PATHS[name] || '#' + name;
+      link.setAttribute('data-activity', name);
       link.textContent = 'Pick up where you left off · ' + NAMES[name];
       line.hidden = false;
     }
@@ -3938,10 +3971,103 @@
 
   /* ---------------------------------------------------------
      Moving between screens
+     Every play has a page and an address of its own now
+     (/sand-garden/ and so on). The home screen still shows the same
+     plays without a reload, and on the real site the address follows
+     with history.pushState. Anywhere the pages do not exist — the
+     mini-app, a copy opened from a file, a preview link — the address
+     is left alone and only the screen changes, so nothing can ever
+     point at a page that is not there.
      --------------------------------------------------------- */
+  var VIEW_PATHS = {
+    sand: '/sand-garden/',
+    rain: '/rainy-window/',
+    untangle: '/untangle/',
+    stones: '/stone-stacking/',
+    mandala: '/mandala-coloring/',
+    hue: '/hue-harmony/',
+    memory: '/calm-memory/',
+    release: '/let-it-go/',
+    breath: '/breathe/',
+    sound: '/sound-room/'
+  };
+  var PATH_VIEWS = {};
+  for (var viewPathKey in VIEW_PATHS) {
+    if (Object.prototype.hasOwnProperty.call(VIEW_PATHS, viewPathKey)) {
+      PATH_VIEWS[VIEW_PATHS[viewPathKey]] = viewPathKey;
+    }
+  }
+  // The addresses exist on the site itself. Elsewhere the hash keeps working.
+  var PATH_HOSTS = ['kumbimind.com', 'www.kumbimind.com', 'kumbimind.github.io', 'localhost', '127.0.0.1'];
+  // A page that holds one play says which one it is; it has no home screen.
+  var singlePlay = '';
+
   var views = {};
   var currentView = 'home';
   var entered = {};
+
+  function canPushPaths() {
+    if (singlePlay) return false;
+    var proto = window.location.protocol;
+    if (proto !== 'http:' && proto !== 'https:') return false;
+    var host = (window.location.hostname || '').toLowerCase();
+    return PATH_HOSTS.indexOf(host) !== -1;
+  }
+
+  // '/sand-garden', '/sand-garden/', '/sand-garden/index.html' → sand
+  function viewFromPath(pathname) {
+    var p = String(pathname || '/').split('?')[0].split('#')[0];
+    p = p.replace(/index\.html?$/i, '');
+    if (p.charAt(0) !== '/') p = '/' + p;
+    if (p.length > 1 && p.charAt(p.length - 1) !== '/') p += '/';
+    if (p === '/') return 'home';
+    return PATH_VIEWS[p] || null;
+  }
+
+  function viewFromHash() {
+    var hash = (window.location.hash || '').replace(/^#\/?/, '');
+    return views[hash] && hash !== 'home' ? hash : null;
+  }
+
+  function routeFromLocation() {
+    var name = canPushPaths() ? viewFromPath(window.location.pathname) : null;
+    if (!name) name = viewFromHash();
+    showView(name || 'home');
+  }
+
+  // Moving to another play without loading a page. Same-origin links on the
+  // site update the address; everywhere else only the screen changes.
+  function goTo(name) {
+    var path = name === 'home' ? '/' : VIEW_PATHS[name];
+    if (path && canPushPaths() && viewFromPath(window.location.pathname) !== name) {
+      try {
+        window.history.pushState({ view: name }, '', path);
+      } catch (err) {
+        window.location.hash = name === 'home' ? '#/' : '#' + name;
+        return;
+      }
+    }
+    showView(name);
+  }
+
+  function onScreenLinkClick(ev) {
+    if (ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    var target = ev.target;
+    var link = target && target.closest ? target.closest('a[data-activity], a.back-link') : null;
+    if (!link) return;
+    var name = link.getAttribute('data-activity') || 'home';
+    // Only take over a link whose screen is already on this page.
+    if (!views[name] || !views[name].el) return;
+    var href = link.getAttribute('href') || '';
+    if (/^https?:/i.test(href)) {
+      var absolute = null;
+      try { absolute = new URL(href, window.location.href); } catch (err) { absolute = null; }
+      // A link that leaves this site is the browser's business.
+      if (absolute && absolute.origin !== window.location.origin && canPushPaths()) return;
+    }
+    ev.preventDefault();
+    goTo(name);
+  }
 
   function showView(name) {
     if (!views[name]) name = 'home';
@@ -3975,7 +4101,8 @@
     if (name === 'home') LastPlay.render();
     else LastPlay.remember(name);
 
-    document.title = mod.title ? mod.title + ' · Kumbi Mind Sanctuary' : 'Kumbi · Mind Sanctuary';
+    document.title = singlePlay ? document.title :
+      (mod.title ? mod.title + ' · Kumbi Mind Sanctuary' : 'Kumbi · Mind Sanctuary');
 
     if (mod.el) {
       try {
@@ -3991,14 +4118,12 @@
     }
   }
 
-  function route() {
-    var hash = (window.location.hash || '').replace(/^#\/?/, '');
-    var name = views[hash] && hash !== 'home' ? hash : 'home';
-    showView(name);
-  }
-
   function init() {
+    singlePlay = (document.body && document.body.getAttribute('data-activity')) || '';
+
     Calm.init();
+    // On a page of its own the home track has no home to belong to.
+    if (singlePlay) Sound.setHomeWanted(false);
     initSoundUI();
     MusicHint.init();
     Arrival.init();
@@ -4027,8 +4152,18 @@
     views.breath = { el: $('#view-breath'), title: 'Breathe', enter: Breath.enter, leave: Breath.leave };
     views.sound = { el: $('#view-sound'), title: 'Sound Room', enter: SoundRoom.enter, leave: SoundRoom.leave };
 
-    window.addEventListener('hashchange', route);
-    route();
+    window.addEventListener('hashchange', function () {
+      routeFromLocation();
+    });
+    window.addEventListener('popstate', routeFromLocation);
+    document.addEventListener('click', onScreenLinkClick);
+
+    // A page built around one play opens straight into it.
+    if (singlePlay && views[singlePlay] && views[singlePlay].el) {
+      showView(singlePlay);
+      return;
+    }
+    routeFromLocation();
   }
 
   if (document.readyState === 'loading') {

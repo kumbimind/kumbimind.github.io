@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en" data-wide>
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NZWNJ56T"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f3ea">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='86'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="../fonts/lora-latin.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="../fonts/nunito-latin.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="../style.css">
+  <title>Calm Memory — A Quiet Matching Game, Eight Pairs | Kumbi</title>
+  <meta name="description" content="Turn over two cards and find the eight matching pairs. It counts turns and nothing else: no timer, no rush, no score to beat.">
+  <link rel="canonical" href="https://kumbimind.com/calm-memory/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kumbi · Mind Sanctuary">
+  <meta property="og:title" content="Calm Memory — A Quiet Matching Game, Eight Pairs | Kumbi">
+  <meta property="og:description" content="Turn over two cards and find the eight matching pairs. It counts turns and nothing else: no timer, no rush, no score to beat.">
+  <meta property="og:url" content="https://kumbimind.com/calm-memory/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Calm Memory — A Quiet Matching Game, Eight Pairs | Kumbi">
+  <meta name="twitter:description" content="Turn over two cards and find the eight matching pairs. It counts turns and nothing else: no timer, no rush, no score to beat.">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Calm Memory",
+      "url": "https://kumbimind.com/calm-memory/",
+      "description": "Turn over two cards and find the eight matching pairs. It counts turns and nothing else: no timer, no rush, no score to beat.",
+      "applicationCategory": "LifestyleApplication",
+      "applicationSubCategory": "Relaxation",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires a browser with JavaScript",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Kumbi · Mind Sanctuary",
+        "url": "https://kumbimind.com/"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does it time me?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The page counts turns, because the number is interesting, and nothing else. There is no clock and no score kept between visits."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the layout the same every time?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No — the cards are shuffled each time the page loads, and Shuffle again deals a new arrangement without reloading."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can two people play?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Nothing is stored per person, so it works with two people taking turns at the same screen. Take a turn each, or ignore turns entirely."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Kumbi",
+          "item": "https://kumbimind.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Calm Memory",
+          "item": "https://kumbimind.com/calm-memory/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body class="page-play" data-activity="memory" data-base="../">
+  <div class="atmosphere" aria-hidden="true">
+    <span class="mote mote--a"></span>
+    <span class="mote mote--b"></span>
+    <span class="mote mote--c"></span>
+    <span class="mote mote--d"></span>
+    <span class="mote mote--e"></span>
+  </div>
+
+  <div class="shell">
+    <header class="site-header">
+      <a class="brand" href="https://kumbimind.com/" aria-label="Kumbi Mind Sanctuary — the home screen">
+        <span class="brand__leaf" aria-hidden="true">🌿</span>
+        <span class="brand__text">
+          <span class="brand__title">Kumbi <span class="brand__dot" aria-hidden="true">·</span> Mind Sanctuary</span>
+          <span class="tagline">A quiet little playground to rest in</span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <button id="calmToggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Low-stimulation mode, off" title="Low-stimulation mode">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path class="ico__moon" d="M15.6 3.2a8.9 8.9 0 1 0 5.2 15.4A7.6 7.6 0 0 1 15.6 3.2z"></path>
+            <path class="ico__calm-dot" d="M8.4 10.6h.01M12.2 14.2h.01M16 10.2h.01"></path>
+          </svg>
+        </button>
+        <button id="soundToggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Turn sound on" title="Turn sound on">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path class="ico__speaker" d="M4 9.5h3.1L12 5.4v13.2l-4.9-4.1H4a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2z"></path>
+            <path class="ico__wave ico__wave--1" d="M15.4 8.6a5 5 0 0 1 0 6.8"></path>
+            <path class="ico__wave ico__wave--2" d="M18 6a8.6 8.6 0 0 1 0 12"></path>
+            <path class="ico__slash" d="M4.5 19.5 19.5 4.5"></path>
+          </svg>
+        </button>
+        <a class="ghost-btn" href="../guides/">Guides</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="play" aria-labelledby="playTitle" style="--accent:#c9d8dc; --accent-soft:#e7f0f1; --accent-ink:#4b6a72">
+        <p class="play__eyebrow">Kumbi · A quiet play</p>
+        <h1 class="play__title" id="playTitle">Calm Memory</h1>
+        <p class="play__lede">Sixteen cards, eight pairs of small pictures. Turn two over at a time and find the matches, at whatever pace suits you.</p>
+        <p class="play__meta">3–6 min · Tap · No timer</p>
+      </section>
+
+<section class="view is-active" id="view-memory" data-view="memory" tabindex="-1">
+        <a class="back-link" href="https://kumbimind.com/">← Back to the sanctuary</a>
+        <div class="activity activity--centered">
+          <header class="activity__head activity__head--center">
+            <h2 class="activity__title">Calm Memory <span class="activity__sub">Eight pairs</span></h2>
+            <p class="activity__desc">Turn over two cards and find the matching pictures. We only count turns, and we never rush you.</p>
+          </header>
+
+          <div class="memory-meta">
+            <span class="chip" id="memoryMoves">0 turns</span>
+            <button class="ghost-btn small" id="memoryReset" type="button">Shuffle again</button>
+          </div>
+
+          <div class="memory-grid" id="memoryGrid" role="group" aria-label="Sixteen memory cards"></div>
+
+          <p class="status-message" id="memoryStatus" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <article class="prose">
+      <h2>What it is</h2>
+      <p>Calm Memory is the card-matching game you probably already know, made quiet. Sixteen cards lie face down in a grid. Turn over two; if they match they stay up; if not, they turn back. There are eight pairs to find.</p>
+      <p>The only number on the page is how many turns you have taken, and it is there for interest rather than for a score. There is no clock, no move limit, and no comment on how you did. Shuffle again deals a new set whenever you want one.</p>
+
+      <h2>How to use it</h2>
+      <ol>
+        <li>Tap a card to turn it over.</li>
+        <li>Tap a second card. If the two pictures match they stay face up; if not, both turn back after a moment.</li>
+        <li>Work through the grid until all eight pairs are found.</li>
+        <li>Shuffle again deals a fresh set of cards.</li>
+      </ol>
+
+      <h2>When it helps</h2>
+      <p>A matching game is a contained problem: the rules fit in one sentence, the board fits on a screen, and it ends. That makes it a decent thing to do when you are too tired for anything that needs following, but too awake to sit still.</p>
+      <p>We make no claim that it sharpens memory or trains attention. It is a pleasant few minutes with a small, clear task — and if you play it with someone else, a good excuse to sit together.</p>
+      <ul>
+        <li>When you want to do something with your hands that needs no decisions.</li>
+        <li>With a child, taking turns.</li>
+        <li>While a meal cooks, in the gaps.</li>
+        <li>When you have five minutes and no desire to open anything that has a feed in it.</li>
+      </ul>
+
+      <h2>Questions people ask</h2>
+      <h3>Does it time me?</h3>
+      <p>No. The page counts turns, because the number is interesting, and nothing else. There is no clock and no score kept between visits.</p>
+      <h3>Is the layout the same every time?</h3>
+      <p>No — the cards are shuffled each time the page loads, and Shuffle again deals a new arrangement without reloading.</p>
+      <h3>Can two people play?</h3>
+      <p>Yes. Nothing is stored per person, so it works with two people taking turns at the same screen. Take a turn each, or ignore turns entirely.</p>
+
+      <p class="prose__note">Kumbi is a quiet corner, not a treatment and not a service. It is not medical advice,
+      and nothing here is a substitute for care. When your heart feels very heavy, please talk with someone close to
+      you, or with a helpline — US &amp; Canada <a href="tel:988">988</a>, Korea <a href="tel:109">109</a>, anywhere in
+      the world <a href="https://findahelpline.com">findahelpline.com</a>.</p>
+
+      <aside class="prose__next">
+        <h2>Other quiet plays</h2>
+        <ul>
+          <li><a href="https://kumbimind.com/untangle/">Untangle</a></li>
+          <li><a href="https://kumbimind.com/hue-harmony/">Hue Harmony</a></li>
+        </ul>
+        <h2>Reading that goes with it</h2>
+        <ul>
+          <li><a href="https://kumbimind.com/guides/what-is-a-mind-sanctuary/">What Is a Mind Sanctuary?</a></li>
+          <li><a href="https://kumbimind.com/guides/how-to-stop-overthinking-at-night/">How to Stop Overthinking at Night</a></li>
+        </ul>
+      </aside>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p class="footer-brand">kumbimind.com <span aria-hidden="true">·</span> Mind Sanctuary</p>
+      <p>No timers, no scores, no reminders. It is all right to stop here for today.</p>
+      <p class="footer-links">
+        <a href="../guides/">Guides</a><span aria-hidden="true">·</span>
+        <a href="../about.html">About</a><span aria-hidden="true">·</span>
+        <a href="../privacy.html">Privacy</a><span aria-hidden="true">·</span>
+        <a href="../contact.html">Contact</a><span aria-hidden="true">·</span>
+        <a href="../terms.html">Terms</a>
+      </p>
+      <p class="footer-care">When your heart feels very heavy, please talk with someone close to you, or with a helpline.<br>US &amp; Canada <a href="tel:988">988</a> · Korea suicide prevention <a href="tel:109">109</a> · Korea mental health <a href="tel:15770199">1577-0199</a> · Anywhere in the world <a href="https://findahelpline.com">findahelpline.com</a></p>
+    </footer>
+  </div>
+
+  <p class="visually-hidden" id="soundStatus" role="status" aria-live="polite"></p>
+  <noscript><p class="noscript">This play needs JavaScript to come alive. Please turn it on in your browser settings.</p></noscript>
+
+  <script src="../app.js"></script>
+</body>
+</html>

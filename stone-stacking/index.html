@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en" data-wide>
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NZWNJ56T"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f3ea">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='86'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="../fonts/lora-latin.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="../fonts/nunito-latin.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="../style.css">
+  <title>Stone Stacking — Balance Pebbles, One at a Time | Kumbi</title>
+  <meta name="description" content="Slide a stone into place and let it go. If it sits off balance it slips away — so you try again, slowly. A quiet balancing game with no timer and no score to chase.">
+  <link rel="canonical" href="https://kumbimind.com/stone-stacking/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kumbi · Mind Sanctuary">
+  <meta property="og:title" content="Stone Stacking — Balance Pebbles, One at a Time | Kumbi">
+  <meta property="og:description" content="Slide a stone into place and let it go. If it sits off balance it slips away — so you try again, slowly. A quiet balancing game with no timer and no score to chase.">
+  <meta property="og:url" content="https://kumbimind.com/stone-stacking/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Stone Stacking — Balance Pebbles, One at a Time | Kumbi">
+  <meta name="twitter:description" content="Slide a stone into place and let it go. If it sits off balance it slips away — so you try again, slowly. A quiet balancing game with no timer and no score to chase.">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Stone Stacking",
+      "url": "https://kumbimind.com/stone-stacking/",
+      "description": "Slide a stone into place and let it go. If it sits off balance it slips away — so you try again, slowly. A quiet balancing game with no timer and no score to chase.",
+      "applicationCategory": "LifestyleApplication",
+      "applicationSubCategory": "Relaxation",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires a browser with JavaScript",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Kumbi · Mind Sanctuary",
+        "url": "https://kumbimind.com/"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What happens when a stone falls?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It slides away and disappears, and the counter stays where it was. There is no penalty and no streak to lose — you simply place the next one."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there a height limit?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The stack keeps going as long as you keep landing stones. In practice the higher it gets, the more careful the next drop needs to be."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I keep my tower?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Save this draws the tower onto a clean sheet with a small Kumbi mark, and gives you the file through your phone's download or share sheet. The page itself does not remember the tower afterwards."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Kumbi",
+          "item": "https://kumbimind.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Stone Stacking",
+          "item": "https://kumbimind.com/stone-stacking/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body class="page-play" data-activity="stones" data-base="../">
+  <div class="atmosphere" aria-hidden="true">
+    <span class="mote mote--a"></span>
+    <span class="mote mote--b"></span>
+    <span class="mote mote--c"></span>
+    <span class="mote mote--d"></span>
+    <span class="mote mote--e"></span>
+  </div>
+
+  <div class="shell">
+    <header class="site-header">
+      <a class="brand" href="https://kumbimind.com/" aria-label="Kumbi Mind Sanctuary — the home screen">
+        <span class="brand__leaf" aria-hidden="true">🌿</span>
+        <span class="brand__text">
+          <span class="brand__title">Kumbi <span class="brand__dot" aria-hidden="true">·</span> Mind Sanctuary</span>
+          <span class="tagline">A quiet little playground to rest in</span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <button id="calmToggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Low-stimulation mode, off" title="Low-stimulation mode">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path class="ico__moon" d="M15.6 3.2a8.9 8.9 0 1 0 5.2 15.4A7.6 7.6 0 0 1 15.6 3.2z"></path>
+            <path class="ico__calm-dot" d="M8.4 10.6h.01M12.2 14.2h.01M16 10.2h.01"></path>
+          </svg>
+        </button>
+        <button id="soundToggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Turn sound on" title="Turn sound on">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path class="ico__speaker" d="M4 9.5h3.1L12 5.4v13.2l-4.9-4.1H4a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2z"></path>
+            <path class="ico__wave ico__wave--1" d="M15.4 8.6a5 5 0 0 1 0 6.8"></path>
+            <path class="ico__wave ico__wave--2" d="M18 6a8.6 8.6 0 0 1 0 12"></path>
+            <path class="ico__slash" d="M4.5 19.5 19.5 4.5"></path>
+          </svg>
+        </button>
+        <a class="ghost-btn" href="../guides/">Guides</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="play" aria-labelledby="playTitle" style="--accent:#cdc6b6; --accent-soft:#eeebe2; --accent-ink:#6a6253">
+        <p class="play__eyebrow">Kumbi · A quiet play</p>
+        <h1 class="play__title" id="playTitle">Stone Stacking</h1>
+        <p class="play__lede">Move the stone left or right and lift your finger to drop it. Land it off balance and it slides away; land it true and the tower grows by one.</p>
+        <p class="play__meta">2–5 min · Drag · Patience, not points</p>
+      </section>
+
+<section class="view is-active" id="view-stones" data-view="stones" tabindex="-1">
+        <a class="back-link" href="https://kumbimind.com/">← Back to the sanctuary</a>
+        <div class="activity">
+          <header class="activity__head">
+            <h2 class="activity__title">Stone Stacking <span class="activity__sub">One at a time</span></h2>
+            <p class="activity__desc">Move the stone left and right, then let go. If it sits even slightly off balance it will slide away. Slow is fine.</p>
+          </header>
+
+          <div class="activity__tools">
+            <span class="chip" id="stonesChip">0 stones stacked</span>
+            <div class="tool-group tool-group--plain">
+              <button class="ghost-btn small" id="stonesSave" type="button">Save this</button>
+              <button class="ghost-btn small" id="stonesReset" type="button">Stack again</button>
+            </div>
+          </div>
+
+          <canvas id="stonesCanvas" class="stage stage--stones" aria-label="Stone stacking. Move your finger to place the stone."></canvas>
+          <p class="status-message" id="stonesStatus" role="status" aria-live="polite">Move the stone, then lift your finger to let it drop.</p>
+        </div>
+      </section>
+
+      <article class="prose">
+      <h2>What it is</h2>
+      <p>Stone Stacking is a balancing game with one rule: the stone you drop has to sit on the one below it. Slide it left or right, let go, and it falls. A little off centre and it tips off the pile and you start that stone again.</p>
+      <p>There is a small counter of how many stones are standing, and a Save this button that draws a picture of your tower. Nothing else. The stones are soft grey shapes on a warm paper background, and the whole page fits in one hand.</p>
+
+      <h2>How to use it</h2>
+      <ol>
+        <li>Press anywhere on the board and slide to move the falling stone sideways.</li>
+        <li>Lift your finger (or release the mouse button) to drop it.</li>
+        <li>If it lands off balance it slides off the stack — simply try the next one.</li>
+        <li>Save this keeps a picture of the tower you have standing.</li>
+        <li>Stack again clears the pile and starts you over.</li>
+      </ol>
+
+      <h2>When it helps</h2>
+      <p>Balancing stones is an old pastime for an obvious reason: it asks for a steady hand and undivided attention for a few seconds at a time, and it forgives you. Losing a stone costs nothing, so you can keep going past the point where a scored game would have made you cross.</p>
+      <p>It is a good page for the last few minutes before sleep, or for the moment when a task has gone badly and you would like to do one small thing well.</p>
+      <ul>
+        <li>When you are wound up and a breathing exercise feels like too much to ask.</li>
+        <li>As a two-minute pause between meetings.</li>
+        <li>When you want something with your hands that your eyes can also watch.</li>
+        <li>When you have been told to relax and would rather do something instead.</li>
+      </ul>
+
+      <h2>Questions people ask</h2>
+      <h3>What happens when a stone falls?</h3>
+      <p>It slides away and disappears, and the counter stays where it was. There is no penalty and no streak to lose — you simply place the next one.</p>
+      <h3>Is there a height limit?</h3>
+      <p>No. The stack keeps going as long as you keep landing stones. In practice the higher it gets, the more careful the next drop needs to be.</p>
+      <h3>Can I keep my tower?</h3>
+      <p>Save this draws the tower onto a clean sheet with a small Kumbi mark, and gives you the file through your phone's download or share sheet. The page itself does not remember the tower afterwards.</p>
+
+      <p class="prose__note">Kumbi is a quiet corner, not a treatment and not a service. It is not medical advice,
+      and nothing here is a substitute for care. When your heart feels very heavy, please talk with someone close to
+      you, or with a helpline — US &amp; Canada <a href="tel:988">988</a>, Korea <a href="tel:109">109</a>, anywhere in
+      the world <a href="https://findahelpline.com">findahelpline.com</a>.</p>
+
+      <aside class="prose__next">
+        <h2>Other quiet plays</h2>
+        <ul>
+          <li><a href="https://kumbimind.com/sand-garden/">Zen Sand Garden</a></li>
+          <li><a href="https://kumbimind.com/mandala-coloring/">Mandala Coloring</a></li>
+        </ul>
+        <h2>Reading that goes with it</h2>
+        <ul>
+          <li><a href="https://kumbimind.com/guides/what-is-a-mind-sanctuary/">What Is a Mind Sanctuary?</a></li>
+          <li><a href="https://kumbimind.com/guides/how-to-stop-overthinking-at-night/">How to Stop Overthinking at Night</a></li>
+        </ul>
+      </aside>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p class="footer-brand">kumbimind.com <span aria-hidden="true">·</span> Mind Sanctuary</p>
+      <p>No timers, no scores, no reminders. It is all right to stop here for today.</p>
+      <p class="footer-links">
+        <a href="../guides/">Guides</a><span aria-hidden="true">·</span>
+        <a href="../about.html">About</a><span aria-hidden="true">·</span>
+        <a href="../privacy.html">Privacy</a><span aria-hidden="true">·</span>
+        <a href="../contact.html">Contact</a><span aria-hidden="true">·</span>
+        <a href="../terms.html">Terms</a>
+      </p>
+      <p class="footer-care">When your heart feels very heavy, please talk with someone close to you, or with a helpline.<br>US &amp; Canada <a href="tel:988">988</a> · Korea suicide prevention <a href="tel:109">109</a> · Korea mental health <a href="tel:15770199">1577-0199</a> · Anywhere in the world <a href="https://findahelpline.com">findahelpline.com</a></p>
+    </footer>
+  </div>
+
+  <p class="visually-hidden" id="soundStatus" role="status" aria-live="polite"></p>
+  <noscript><p class="noscript">This play needs JavaScript to come alive. Please turn it on in your browser settings.</p></noscript>
+
+  <script src="../app.js"></script>
+</body>
+</html>

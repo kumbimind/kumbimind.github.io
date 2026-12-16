@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" data-wide>
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NZWNJ56T"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f3ea">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='86'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="../fonts/lora-latin.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="../fonts/nunito-latin.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="../style.css">
+  <title>Zen Sand Garden — Rake Sand Online, Slowly | Kumbi</title>
+  <meta name="description" content="Rake a quiet sand garden with your fingertip and set down a pebble or two. No timer, no score, nothing to finish — a small karesansui you can draw in.">
+  <link rel="canonical" href="https://kumbimind.com/sand-garden/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kumbi · Mind Sanctuary">
+  <meta property="og:title" content="Zen Sand Garden — Rake Sand Online, Slowly | Kumbi">
+  <meta property="og:description" content="Rake a quiet sand garden with your fingertip and set down a pebble or two. No timer, no score, nothing to finish — a small karesansui you can draw in.">
+  <meta property="og:url" content="https://kumbimind.com/sand-garden/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zen Sand Garden — Rake Sand Online, Slowly | Kumbi">
+  <meta name="twitter:description" content="Rake a quiet sand garden with your fingertip and set down a pebble or two. No timer, no score, nothing to finish — a small karesansui you can draw in.">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Zen Sand Garden",
+      "url": "https://kumbimind.com/sand-garden/",
+      "description": "Rake a quiet sand garden with your fingertip and set down a pebble or two. No timer, no score, nothing to finish — a small karesansui you can draw in.",
+      "applicationCategory": "LifestyleApplication",
+      "applicationSubCategory": "Relaxation",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires a browser with JavaScript",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Kumbi · Mind Sanctuary",
+        "url": "https://kumbimind.com/"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Do I need an account or an app?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The garden runs in the browser, needs no sign-up, and nothing you draw is uploaded. If JavaScript is turned off the page will ask you to turn it on, because the sand is drawn with it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it save my garden for next time?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The sand starts smooth each time you open the page. If you want to keep a garden, use Save this — the picture lands in your downloads or your phone's share sheet, and stays wherever you put it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use a mouse instead of a finger?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Press and hold the mouse button and move it to rake, and click to place a pebble. It works the same way on a laptop trackpad."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Kumbi",
+          "item": "https://kumbimind.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Zen Sand Garden",
+          "item": "https://kumbimind.com/sand-garden/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body class="page-play" data-activity="sand" data-base="../">
+  <div class="atmosphere" aria-hidden="true">
+    <span class="mote mote--a"></span>
+    <span class="mote mote--b"></span>
+    <span class="mote mote--c"></span>
+    <span class="mote mote--d"></span>
+    <span class="mote mote--e"></span>
+  </div>
+
+  <div class="shell">
+    <header class="site-header">
+      <a class="brand" href="https://kumbimind.com/" aria-label="Kumbi Mind Sanctuary — the home screen">
+        <span class="brand__leaf" aria-hidden="true">🌿</span>
+        <span class="brand__text">
+          <span class="brand__title">Kumbi <span class="brand__dot" aria-hidden="true">·</span> Mind Sanctuary</span>
+          <span class="tagline">A quiet little playground to rest in</span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <button id="calmToggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Low-stimulation mode, off" title="Low-stimulation mode">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path class="ico__moon" d="M15.6 3.2a8.9 8.9 0 1 0 5.2 15.4A7.6 7.6 0 0 1 15.6 3.2z"></path>
+            <path class="ico__calm-dot" d="M8.4 10.6h.01M12.2 14.2h.01M16 10.2h.01"></path>
+          </svg>
+        </button>
+        <button id="soundToggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Turn sound on" title="Turn sound on">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path class="ico__speaker" d="M4 9.5h3.1L12 5.4v13.2l-4.9-4.1H4a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2z"></path>
+            <path class="ico__wave ico__wave--1" d="M15.4 8.6a5 5 0 0 1 0 6.8"></path>
+            <path class="ico__wave ico__wave--2" d="M18 6a8.6 8.6 0 0 1 0 12"></path>
+            <path class="ico__slash" d="M4.5 19.5 19.5 4.5"></path>
+          </svg>
+        </button>
+        <a class="ghost-btn" href="../guides/">Guides</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="play" aria-labelledby="playTitle" style="--accent:#e9d6b8; --accent-soft:#f7ecd9; --accent-ink:#7d5f3f">
+        <p class="play__eyebrow">Kumbi · A quiet play</p>
+        <h1 class="play__title" id="playTitle">Zen Sand Garden</h1>
+        <p class="play__lede">A shallow field of pale sand, a rake you move with one finger, and a handful of pebbles to place. Draw a line, watch it stay, and draw the next one.</p>
+        <p class="play__meta">2–10 min · Touch or mouse · Nothing to score</p>
+      </section>
+
+<section class="view is-active" id="view-sand" data-view="sand" tabindex="-1">
+        <a class="back-link" href="https://kumbimind.com/">← Back to the sanctuary</a>
+        <div class="activity">
+          <header class="activity__head">
+            <h2 class="activity__title">Sand Garden <span class="activity__sub">Rake &amp; pebbles</span></h2>
+            <p class="activity__desc">Draw the rake through the sand to make a pattern, and set down pebbles one by one. Put them wherever you like.</p>
+          </header>
+
+          <div class="activity__tools">
+            <div class="tool-group" role="group" aria-label="Choose a tool">
+              <button class="tool is-active" id="sandToolRake" data-tool="rake" type="button" aria-pressed="true">Rake</button>
+              <button class="tool" id="sandToolStone" data-tool="stone" type="button" aria-pressed="false">Pebble</button>
+            </div>
+            <div class="tool-group tool-group--plain">
+              <button class="ghost-btn small" id="sandSave" type="button">Save this</button>
+              <button class="ghost-btn small" id="sandReset" type="button">Clear the garden</button>
+            </div>
+          </div>
+
+          <canvas id="sandCanvas" class="stage stage--sand" aria-label="Sand garden. You can rake the sand or set down pebbles."></canvas>
+          <p class="status-message" id="sandStatus" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <article class="prose">
+      <h2>What it is</h2>
+      <p>This is a small raking garden, the kind you may have seen in a Japanese temple courtyard: sand or gravel, a few stones, and lines drawn through it. Here it lives in your browser. The surface is a field of fine sand, the rake follows your fingertip, and the lines stay exactly where you leave them until you rake over them again.</p>
+      <p>The second tool sets down pebbles. You can place as many as you like, wherever you like — a cluster in one corner, a single stone in the middle of a wide raked circle, or a row along the edge. There is nothing to arrange correctly. The page does not keep a score, does not time you, and does not tell you when you are done, because there is no done.</p>
+
+      <h2>How to use it</h2>
+      <ol>
+        <li>Open the page and the garden is already there, waiting.</li>
+        <li>Drag one finger (or hold the mouse button) across the sand to draw a rake line. Lift, and start again somewhere else.</li>
+        <li>Tap Pebble, then tap the sand where you would like a stone. Tap Rake to go back to drawing.</li>
+        <li>Save this draws a clean picture of the garden with a small Kumbi mark in the corner, and hands it to your phone's download or share sheet.</li>
+        <li>Clear the garden smooths the sand again whenever you want a fresh start.</li>
+      </ol>
+
+      <h2>When it helps</h2>
+      <p>Raking sand is appealing for a plain reason: it is a slow, repeated movement that leaves a visible mark. It asks for just enough attention to keep the hands busy and not enough to feel like a task. People use a page like this in the minute before a meeting starts, while a call is connecting, or at the end of the day when the mind is still running.</p>
+      <p>It also suits people who find sitting still difficult. There is no instruction to breathe in a particular way or to empty your mind. You move your hand, you look at the lines, and that is the whole of it.</p>
+      <ul>
+        <li>In the few minutes before something you are not looking forward to.</li>
+        <li>At the end of a working day, as a way to stop one thing before starting the next.</li>
+        <li>When you want something to do with your hands that has no wrong result.</li>
+        <li>As a quiet thing to share with a child — the pebbles are especially popular.</li>
+      </ul>
+
+      <h2>Questions people ask</h2>
+      <h3>Do I need an account or an app?</h3>
+      <p>No. The garden runs in the browser, needs no sign-up, and nothing you draw is uploaded. If JavaScript is turned off the page will ask you to turn it on, because the sand is drawn with it.</p>
+      <h3>Does it save my garden for next time?</h3>
+      <p>No. The sand starts smooth each time you open the page. If you want to keep a garden, use Save this — the picture lands in your downloads or your phone's share sheet, and stays wherever you put it.</p>
+      <h3>Can I use a mouse instead of a finger?</h3>
+      <p>Yes. Press and hold the mouse button and move it to rake, and click to place a pebble. It works the same way on a laptop trackpad.</p>
+
+      <p class="prose__note">Kumbi is a quiet corner, not a treatment and not a service. It is not medical advice,
+      and nothing here is a substitute for care. When your heart feels very heavy, please talk with someone close to
+      you, or with a helpline — US &amp; Canada <a href="tel:988">988</a>, Korea <a href="tel:109">109</a>, anywhere in
+      the world <a href="https://findahelpline.com">findahelpline.com</a>.</p>
+
+      <aside class="prose__next">
+        <h2>Other quiet plays</h2>
+        <ul>
+          <li><a href="https://kumbimind.com/rainy-window/">Rainy Window</a></li>
+          <li><a href="https://kumbimind.com/stone-stacking/">Stone Stacking</a></li>
+        </ul>
+        <h2>Reading that goes with it</h2>
+        <ul>
+          <li><a href="https://kumbimind.com/guides/what-is-a-mind-sanctuary/">What Is a Mind Sanctuary?</a></li>
+          <li><a href="https://kumbimind.com/guides/how-to-stop-overthinking-at-night/">How to Stop Overthinking at Night</a></li>
+        </ul>
+      </aside>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p class="footer-brand">kumbimind.com <span aria-hidden="true">·</span> Mind Sanctuary</p>
+      <p>No timers, no scores, no reminders. It is all right to stop here for today.</p>
+      <p class="footer-links">
+        <a href="../guides/">Guides</a><span aria-hidden="true">·</span>
+        <a href="../about.html">About</a><span aria-hidden="true">·</span>
+        <a href="../privacy.html">Privacy</a><span aria-hidden="true">·</span>
+        <a href="../contact.html">Contact</a><span aria-hidden="true">·</span>
+        <a href="../terms.html">Terms</a>
+      </p>
+      <p class="footer-care">When your heart feels very heavy, please talk with someone close to you, or with a helpline.<br>US &amp; Canada <a href="tel:988">988</a> · Korea suicide prevention <a href="tel:109">109</a> · Korea mental health <a href="tel:15770199">1577-0199</a> · Anywhere in the world <a href="https://findahelpline.com">findahelpline.com</a></p>
+    </footer>
+  </div>
+
+  <p class="visually-hidden" id="soundStatus" role="status" aria-live="polite"></p>
+  <noscript><p class="noscript">This play needs JavaScript to come alive. Please turn it on in your browser settings.</p></noscript>
+
+  <script src="../app.js"></script>
+</body>
+</html>

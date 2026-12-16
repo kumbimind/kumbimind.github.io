@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" data-wide>
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NZWNJ56T"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f3ea">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='86'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="../fonts/lora-latin.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="../fonts/nunito-latin.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="../style.css">
+  <title>Rainy Window — Wipe the Mist, Watch the Rain | Kumbi</title>
+  <meta name="description" content="A dark window covered in mist, rain running down the glass, and a soft rain sound if you want it. Wipe a clear patch with your finger and watch the street for a while.">
+  <link rel="canonical" href="https://kumbimind.com/rainy-window/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kumbi · Mind Sanctuary">
+  <meta property="og:title" content="Rainy Window — Wipe the Mist, Watch the Rain | Kumbi">
+  <meta property="og:description" content="A dark window covered in mist, rain running down the glass, and a soft rain sound if you want it. Wipe a clear patch with your finger and watch the street for a while.">
+  <meta property="og:url" content="https://kumbimind.com/rainy-window/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Rainy Window — Wipe the Mist, Watch the Rain | Kumbi">
+  <meta name="twitter:description" content="A dark window covered in mist, rain running down the glass, and a soft rain sound if you want it. Wipe a clear patch with your finger and watch the street for a while.">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Rainy Window",
+      "url": "https://kumbimind.com/rainy-window/",
+      "description": "A dark window covered in mist, rain running down the glass, and a soft rain sound if you want it. Wipe a clear patch with your finger and watch the street for a while.",
+      "applicationCategory": "LifestyleApplication",
+      "applicationSubCategory": "Relaxation",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires a browser with JavaScript",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Kumbi · Mind Sanctuary",
+        "url": "https://kumbimind.com/"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is the rain sound recorded?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It is generated in your browser as you listen, so nothing is downloaded and no sound file is stored on your device. The sound is a soft approximation of rain, not a recording of a real street."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the mist come back?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because a window that stays clear is just a picture. The mist returning is what makes wiping it worth doing. You can hurry it along with Mist it over again."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it work on a phone?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes — it is built for a thumb first. Touch and drag anywhere on the glass. On a computer, press and hold the mouse button and move it."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Kumbi",
+          "item": "https://kumbimind.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Rainy Window",
+          "item": "https://kumbimind.com/rainy-window/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body class="page-play" data-activity="rain" data-base="../">
+  <div class="atmosphere" aria-hidden="true">
+    <span class="mote mote--a"></span>
+    <span class="mote mote--b"></span>
+    <span class="mote mote--c"></span>
+    <span class="mote mote--d"></span>
+    <span class="mote mote--e"></span>
+  </div>
+
+  <div class="shell">
+    <header class="site-header">
+      <a class="brand" href="https://kumbimind.com/" aria-label="Kumbi Mind Sanctuary — the home screen">
+        <span class="brand__leaf" aria-hidden="true">🌿</span>
+        <span class="brand__text">
+          <span class="brand__title">Kumbi <span class="brand__dot" aria-hidden="true">·</span> Mind Sanctuary</span>
+          <span class="tagline">A quiet little playground to rest in</span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <button id="calmToggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Low-stimulation mode, off" title="Low-stimulation mode">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path class="ico__moon" d="M15.6 3.2a8.9 8.9 0 1 0 5.2 15.4A7.6 7.6 0 0 1 15.6 3.2z"></path>
+            <path class="ico__calm-dot" d="M8.4 10.6h.01M12.2 14.2h.01M16 10.2h.01"></path>
+          </svg>
+        </button>
+        <button id="soundToggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Turn sound on" title="Turn sound on">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path class="ico__speaker" d="M4 9.5h3.1L12 5.4v13.2l-4.9-4.1H4a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2z"></path>
+            <path class="ico__wave ico__wave--1" d="M15.4 8.6a5 5 0 0 1 0 6.8"></path>
+            <path class="ico__wave ico__wave--2" d="M18 6a8.6 8.6 0 0 1 0 12"></path>
+            <path class="ico__slash" d="M4.5 19.5 19.5 4.5"></path>
+          </svg>
+        </button>
+        <a class="ghost-btn" href="../guides/">Guides</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="play" aria-labelledby="playTitle" style="--accent:#b9c7d6; --accent-soft:#e6edf3; --accent-ink:#47607a">
+        <p class="play__eyebrow">Kumbi · A quiet play</p>
+        <h1 class="play__title" id="playTitle">Rainy Window</h1>
+        <p class="play__lede">A window at night, misted over, with rain on the other side. Wipe a patch clear with your finger and watch what is out there.</p>
+        <p class="play__meta">1–5 min · Touch · Optional rain sound</p>
+      </section>
+
+<section class="view is-active" id="view-rain" data-view="rain" tabindex="-1">
+        <a class="back-link" href="https://kumbimind.com/">← Back to the sanctuary</a>
+        <div class="activity">
+          <header class="activity__head">
+            <h2 class="activity__title">Rainy Window <span class="activity__sub">Mist &amp; rain</span></h2>
+            <p class="activity__desc">Wipe the mist from the glass with your fingertips. Watch the passing lights and the rain, slowly.</p>
+          </header>
+
+          <div class="activity__tools">
+            <button class="ghost-btn small" id="rainSoundBtn" type="button">Rain sound on</button>
+            <button class="ghost-btn small" id="rainReset" type="button">Mist it over again</button>
+          </div>
+
+          <canvas id="rainCanvas" class="stage stage--rain" aria-label="A rainy evening window. You can wipe the mist away with your finger."></canvas>
+          <p class="status-message" id="rainStatus" role="status" aria-live="polite">Wipe the glass and the view outside shows through.</p>
+        </div>
+      </section>
+
+      <article class="prose">
+      <h2>What it is</h2>
+      <p>The window is covered in a fine mist. Where your finger passes, the glass clears, and behind it is a quiet street at night: wet pavement, a few soft lights, rain coming down steadily and running in slow lines down the pane. Leave it alone and the mist creeps back.</p>
+      <p>There is a small button for rain sound, made in the browser rather than played from a file, and a button that mists the whole window over again when you want to start from a clean pane. That is the whole page. It is closer to looking out of a window than to doing anything, which is the point.</p>
+
+      <h2>How to use it</h2>
+      <ol>
+        <li>Open the page; the window is already misted.</li>
+        <li>Drag your finger across the glass to clear a patch. Small circles and long sweeps behave differently, and both are fine.</li>
+        <li>Tap Rain sound on if you would like to hear it. Tap again to stop.</li>
+        <li>Mist it over again returns the glass to fog when you want the small pleasure of wiping it clear a second time.</li>
+      </ol>
+
+      <h2>When it helps</h2>
+      <p>Some days you do not want to make anything — you want something quiet to look at while your shoulders come down. A rainy window is a familiar version of that: it is boring in a good way. The rain moves on its own, so your eyes have somewhere to rest without you having to follow a story.</p>
+      <p>It can be a useful first page of the day, or the last one. It is also a reasonable thing to leave open on a second screen while you work, with the sound low.</p>
+      <ul>
+        <li>When you want to look at something rather than do something.</li>
+        <li>While waiting for a call, a kettle, or a train.</li>
+        <li>As background to reading, if a moving window helps you concentrate.</li>
+        <li>When the actual weather outside is the opposite of this and you miss it.</li>
+      </ul>
+
+      <h2>Questions people ask</h2>
+      <h3>Is the rain sound recorded?</h3>
+      <p>No. It is generated in your browser as you listen, so nothing is downloaded and no sound file is stored on your device. The sound is a soft approximation of rain, not a recording of a real street.</p>
+      <h3>Why does the mist come back?</h3>
+      <p>Because a window that stays clear is just a picture. The mist returning is what makes wiping it worth doing. You can hurry it along with Mist it over again.</p>
+      <h3>Does it work on a phone?</h3>
+      <p>Yes — it is built for a thumb first. Touch and drag anywhere on the glass. On a computer, press and hold the mouse button and move it.</p>
+
+      <p class="prose__note">Kumbi is a quiet corner, not a treatment and not a service. It is not medical advice,
+      and nothing here is a substitute for care. When your heart feels very heavy, please talk with someone close to
+      you, or with a helpline — US &amp; Canada <a href="tel:988">988</a>, Korea <a href="tel:109">109</a>, anywhere in
+      the world <a href="https://findahelpline.com">findahelpline.com</a>.</p>
+
+      <aside class="prose__next">
+        <h2>Other quiet plays</h2>
+        <ul>
+          <li><a href="https://kumbimind.com/sound-room/">Sound Room</a></li>
+          <li><a href="https://kumbimind.com/sand-garden/">Zen Sand Garden</a></li>
+        </ul>
+        <h2>Reading that goes with it</h2>
+        <ul>
+          <li><a href="https://kumbimind.com/guides/rain-sounds-for-focus-and-sleep/">Why Rain Sounds Help You Focus and Sleep</a></li>
+          <li><a href="https://kumbimind.com/guides/what-is-a-mind-sanctuary/">What Is a Mind Sanctuary?</a></li>
+        </ul>
+      </aside>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p class="footer-brand">kumbimind.com <span aria-hidden="true">·</span> Mind Sanctuary</p>
+      <p>No timers, no scores, no reminders. It is all right to stop here for today.</p>
+      <p class="footer-links">
+        <a href="../guides/">Guides</a><span aria-hidden="true">·</span>
+        <a href="../about.html">About</a><span aria-hidden="true">·</span>
+        <a href="../privacy.html">Privacy</a><span aria-hidden="true">·</span>
+        <a href="../contact.html">Contact</a><span aria-hidden="true">·</span>
+        <a href="../terms.html">Terms</a>
+      </p>
+      <p class="footer-care">When your heart feels very heavy, please talk with someone close to you, or with a helpline.<br>US &amp; Canada <a href="tel:988">988</a> · Korea suicide prevention <a href="tel:109">109</a> · Korea mental health <a href="tel:15770199">1577-0199</a> · Anywhere in the world <a href="https://findahelpline.com">findahelpline.com</a></p>
+    </footer>
+  </div>
+
+  <p class="visually-hidden" id="soundStatus" role="status" aria-live="polite"></p>
+  <noscript><p class="noscript">This play needs JavaScript to come alive. Please turn it on in your browser settings.</p></noscript>
+
+  <script src="../app.js"></script>
+</body>
+</html>
