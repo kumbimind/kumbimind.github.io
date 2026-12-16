@@ -2442,3 +2442,9 @@ a.guide-cta__link {
     font-size: 0.93rem;
   }
 }
+
+/* A play's own page already carries its name and a way home at the top, so the
+   in-panel back link would only repeat itself. */
+.page-play .back-link {
+  display: none;
+}

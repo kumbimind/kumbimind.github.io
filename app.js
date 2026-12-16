@@ -4005,8 +4005,10 @@
       PATH_VIEWS[VIEW_PATHS[viewPathKey]] = viewPathKey;
     }
   }
-  // The addresses exist on the site itself. Elsewhere the hash keeps working.
-  var PATH_HOSTS = ['kumbimind.com', 'www.kumbimind.com', 'kumbimind.github.io', 'localhost', '127.0.0.1'];
+  // The addresses exist on the site itself. Elsewhere — the mini-app, a copy
+  // opened from a file, a local preview — the hash keeps working and nothing
+  // is ever pushed that could point at a page that is not there.
+  var PATH_HOSTS = ['kumbimind.com', 'www.kumbimind.com', 'kumbimind.github.io'];
   // A page that holds one play says which one it is; it has no home screen.
   var singlePlay = '';
 
