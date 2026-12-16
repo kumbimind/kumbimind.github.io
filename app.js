@@ -4040,9 +4040,20 @@
   }
 
   function routeFromLocation() {
-    var name = canPushPaths() ? viewFromPath(window.location.pathname) : null;
-    if (!name) name = viewFromHash();
-    showView(name || 'home');
+    // An old link like /#rain still works: the play opens, and the address is
+    // quietly replaced with the page that play now lives on.
+    var fromHash = viewFromHash();
+    if (fromHash) {
+      if (canPushPaths()) {
+        try {
+          window.history.replaceState({ view: fromHash }, '', VIEW_PATHS[fromHash]);
+        } catch (err) { /* the hash will do */ }
+      }
+      showView(fromHash);
+      return;
+    }
+    var fromPath = canPushPaths() ? viewFromPath(window.location.pathname) : null;
+    showView(fromPath || 'home');
   }
 
   // Moving to another play without loading a page. Same-origin links on the
