@@ -701,6 +701,8 @@
     var chosen = null;
     var chips = null;
     var note = null;
+    // The order the page was written in, so clearing an answer can restore it.
+    var order0 = null;
 
     function moodId(id) {
       for (var i = 0; i < MOODS.length; i++) {
@@ -737,20 +739,25 @@
       });
 
       // The plays that suit the answer come first, so the recommendation is a
-      // real order and not only a mark. Clearing the answer puts them back.
+      // real order and not only a mark. Clearing the answer puts them back in
+      // the order the page was written in.
       var grid = $('.garden-grid');
       if (grid) {
-        var order = cards.slice();
+        var base = order0 && order0.length ? order0 : cards;
+        var order = base.slice();
         if (picks.length) {
-          order = picks.map(function (view) {
-            for (var i = 0; i < cards.length; i++) {
-              if (cards[i].getAttribute('data-activity') === view) return cards[i];
+          var front = [];
+          picks.forEach(function (view) {
+            for (var i = 0; i < base.length; i++) {
+              if (base[i].getAttribute('data-activity') === view) {
+                front.push(base[i]);
+                return;
+              }
             }
-            return null;
-          }).filter(function (card) { return !!card; });
-          cards.forEach(function (card) {
-            if (order.indexOf(card) === -1) order.push(card);
           });
+          order = front.concat(base.filter(function (card) {
+            return front.indexOf(card) === -1;
+          }));
         }
         for (var i = 0; i < order.length; i++) grid.appendChild(order[i]);
       }
@@ -774,6 +781,7 @@
       note = $('#arrivalNote');
       var box = $('#arrival');
       if (!chips) return;
+      order0 = $$('.garden-card');
 
       MOODS.forEach(function (m) {
         var btn = document.createElement('button');
