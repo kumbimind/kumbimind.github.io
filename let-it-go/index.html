@@ -23,9 +23,14 @@
   <meta property="og:title" content="Let It Go — Write a Worry and Watch It Fade | Kumbi">
   <meta property="og:description" content="Write one thing that is weighing on you and watch it become a small lantern that slowly fades away. Nothing you type is saved or sent anywhere.">
   <meta property="og:url" content="https://kumbimind.com/let-it-go/">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://kumbimind.com/og-kumbi.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Kumbi · Mind Sanctuary — a quiet little playground to rest in, with a 60-second letting go.">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Let It Go — Write a Worry and Watch It Fade | Kumbi">
   <meta name="twitter:description" content="Write one thing that is weighing on you and watch it become a small lantern that slowly fades away. Nothing you type is saved or sent anywhere.">
+  <meta name="twitter:image" content="https://kumbimind.com/og-kumbi.png">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -60,6 +65,14 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "No. The sentence lives in the page's memory while it is on screen and nowhere else. It is not written to your device's storage, not put in a cookie, and never sent over the network. Reload the page and there is no trace of it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the card contain what I wrote?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The card is drawn from the site's own words and today's date — nothing else. It has no room for your sentence and never receives it, so it is safe to keep or share."
           }
         },
         {
@@ -149,10 +162,10 @@
 
 <section class="view is-active" id="view-release" data-view="release" tabindex="-1">
         <a class="back-link" href="https://kumbimind.com/">← Back to the sanctuary</a>
-        <div class="activity">
+        <div class="activity" id="releaseActivity">
           <header class="activity__head">
-            <h2 class="activity__title">Let It Go <span class="activity__sub">A quiet release</span></h2>
-            <p class="activity__desc">Write down whatever is on your mind. Then let it drift away: it becomes a small lantern and slowly fades over the next minute. Nothing you write is kept anywhere, not even here.</p>
+            <h2 class="activity__title">Let It Go <span class="activity__sub">The 60-second ritual</span></h2>
+            <p class="activity__desc">Write down whatever is on your mind, then give it a minute. Your sentence becomes a small lantern that grows lighter and further away over sixty seconds, with a quiet line to keep you company. Nothing you write is kept anywhere, not even here.</p>
           </header>
 
           <div class="release-stage" id="releaseStage">
@@ -162,30 +175,59 @@
             <p class="release-empty" id="releaseEmpty">What you write rests here for a moment, then drifts away.</p>
           </div>
 
-          <div class="release-input">
+          <p class="release-ritual" id="releaseRitual" role="status" aria-live="polite"></p>
+
+          <div class="release-input" id="releaseInputWrap">
             <label class="visually-hidden" for="releaseInput">What is on your mind right now</label>
             <textarea id="releaseInput" class="release-textarea" maxlength="120" rows="3" placeholder="For example: today felt a little heavy."></textarea>
             <div class="release-actions">
               <span class="release-count" id="releaseCount">0 / 120</span>
-              <button id="releaseBtn" class="primary-btn" type="button" disabled>Let it drift away</button>
+              <button id="releaseBtn" class="primary-btn" type="button" disabled>Let it drift away <span class="btn-hint">60 sec</span></button>
             </div>
           </div>
 
           <p class="status-message release-message" id="releaseMessage" role="status" aria-live="polite"></p>
+
+          <!-- After the minute: one small question. The answer is only counted anonymously. -->
+          <div class="release-after" id="releaseAfter" hidden>
+            <p class="release-checkin__q" id="releaseCheckinQ">How does it feel now?</p>
+            <div class="release-checkin" id="releaseCheckin" role="group" aria-label="How does it feel now?">
+              <button class="release-feel" type="button" data-feel="lighter" aria-pressed="false">Lighter</button>
+              <button class="release-feel" type="button" data-feel="same" aria-pressed="false">The same</button>
+              <button class="release-feel" type="button" data-feel="heavier" aria-pressed="false">Heavier</button>
+            </div>
+            <p class="release-checkin__note">Only the choice itself is counted — never a word you wrote.</p>
+          </div>
+
+          <!-- The card holds the date and one line. It never holds what you wrote. -->
+          <div class="release-done" id="releaseDone" hidden>
+            <img class="release-done__card" id="releaseCardImg" alt="A card with today's date and the words I let something go." width="1080" height="1350" hidden>
+            <p class="release-done__line">Thank you for the minute.</p>
+            <div class="release-done__actions">
+              <button id="releaseShare" class="primary-btn" type="button" hidden>Share this moment</button>
+              <button id="releaseSave" class="ghost-btn small" type="button">Save the card</button>
+              <button id="releaseCopy" class="ghost-btn small" type="button">Copy the link</button>
+              <button id="releaseAgain" class="ghost-btn small" type="button">Write something else</button>
+            </div>
+            <p class="release-done__note" id="releaseDoneNote" role="status" aria-live="polite"></p>
+          </div>
         </div>
       </section>
 
       <article class="prose">
       <h2>What it is</h2>
-      <p>Let It Go asks for one thing: what is on your mind right now, in a sentence or two. You type it into a plain box. When you press the button, your words rise into the dark as a small lantern, and over the next minute that lantern slowly shrinks and dims until it is gone.</p>
-      <p>Nothing you write is kept. It is not stored in your browser, not saved on any server, and not kept after you leave the page — the text exists only on the screen in front of you. You do not need an account, an email address or a name, and there is nobody reading over your shoulder except whoever is in the room.</p>
+      <p>Let It Go asks for one thing: what is on your mind right now, in a sentence or two. You type it into a plain box. When you press the button, your words rise into the sky as a small lantern, and over the next minute that lantern slowly lifts, shrinks and dims until it is gone.</p>
+      <p>The minute has a shape. Every fifteen seconds a quiet line changes on the screen — <em>It is here. It is lifting, slowly. It is smaller now. It is further away than it was. It is gone. You are still here.</em> There is no clock to watch and no number counting down, so you can look away, look out of the window, or close your eyes and come back.</p>
+      <p>At the end there is one small question, how does it feel now, and a card with today's date on it. The card says one thing only — that you let something go today — and it never contains the sentence you wrote.</p>
+      <p>Nothing you write is kept. It is not stored in your browser, not saved on any server, and not kept after you leave the page — the text exists only on the screen in front of you, and the minute that carries it away also deletes it. You do not need an account, an email address or a name.</p>
 
       <h2>How to use it</h2>
       <ol>
         <li>Type whatever is on your mind, up to 120 characters. A few words is plenty.</li>
-        <li>Press Let it drift away.</li>
-        <li>Watch the lantern for as long as you like. It fades on its own over about a minute; you do not have to stay until it is gone.</li>
-        <li>When it has faded, the box is empty and ready if something else is sitting there.</li>
+        <li>Press <em>Let it drift away</em>. The box closes and the lantern begins to rise.</li>
+        <li>Stay for the minute or leave it running — a line changes at fifteen, thirty, forty-five and sixty seconds, so you can follow it without watching a clock.</li>
+        <li>When it has gone, answer the one question if you like: Lighter, The same, or Heavier. Nothing but the choice is counted.</li>
+        <li>Tap <em>Share this moment</em> to send the dated card to your phone's share sheet, or save it as a picture. Then write something else, or go on with your day.</li>
       </ol>
 
       <h2>When it helps</h2>
@@ -201,6 +243,8 @@
       <h2>Questions people ask</h2>
       <h3>Is what I write saved anywhere?</h3>
       <p>No. The sentence lives in the page's memory while it is on screen and nowhere else. It is not written to your device's storage, not put in a cookie, and never sent over the network. Reload the page and there is no trace of it.</p>
+      <h3>Does the card contain what I wrote?</h3>
+      <p>No. The card is drawn from the site's own words and today's date — nothing else. It has no room for your sentence and never receives it, so it is safe to keep or share.</p>
       <h3>What if I want to keep what I wrote?</h3>
       <p>Then this is probably not the page for it — write it somewhere that keeps things, like a notebook or your own notes app. Kumbi is built so that nothing you type is kept, and that promise is the point.</p>
       <h3>Does it actually help?</h3>

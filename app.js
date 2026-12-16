@@ -682,7 +682,14 @@
       return true;
     }
 
-    return { fromCanvas: fromCanvas, fromSvg: fromSvg };
+    // A picture that was already drawn (the letting-go card is made before the
+    // button is pressed, so the share sheet opens on the tap itself).
+    function download(url, name) {
+      trigger(url, name);
+      return true;
+    }
+
+    return { fromCanvas: fromCanvas, fromSvg: fromSvg, download: download };
   })();
 
   /* ---------------------------------------------------------
@@ -1301,25 +1308,64 @@
   })();
 
   /* ---------------------------------------------------------
-     Let It Go
+     Let It Go — the sixty-second ritual
+
+     One sentence goes in. For a minute it becomes a lantern that lifts,
+     shrinks and fades, and a quiet line changes at fifteen, thirty,
+     forty-five and sixty seconds so the minute has a shape you can feel
+     without watching a clock. Then one small question, then a card with
+     today's date on it.
+
+     What is written is never kept: not in storage, not in the card. Only
+     the number of times something was set down is counted, and only the
+     three-way answer to "how does it feel now" is measured.
      --------------------------------------------------------- */
   var Release = (function () {
     var MAX = 120;
     var COUNT_KEY = 'kumbi.release.sets';
-    var MESSAGES = [
-      'It is drifting now. You can stay and watch, or go on with your day.',
-      'You set something down. Your mind has a little more room.',
-      'It’s okay to leave this feeling exactly as it is.',
-      'What you sent off is quietly on its way. You are still here.',
-      'That feeling is resting with the breeze for now.'
+    var TOTAL = 60; // seconds in the ritual
+    var LINES = [
+      { at: 0, text: 'It is here. You can just sit with it for a moment.' },
+      { at: 15, text: 'It is lifting, slowly.' },
+      { at: 30, text: 'It is smaller now.' },
+      { at: 45, text: 'It is further away than it was.' },
+      { at: 60, text: 'It is gone. You are still here.' }
     ];
+    var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
     var input = null;
     var button = null;
     var counter = null;
     var stage = null;
     var empty = null;
     var message = null;
-    var messageIndex = -1;
+    var wrapInput = null;
+    var activity = null;
+    var ritual = null;
+    var after = null;
+    var done = null;
+    var cardImg = null;
+    var doneNote = null;
+    var shareBtn = null;
+
+    var timers = [];
+    var running = false;
+    var cardBlob = null;
+    var cardFile = null;
+    var cardUrl = '';
+
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+    function isoToday() {
+      var d = new Date();
+      return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    }
+
+    function prettyToday() {
+      var d = new Date();
+      return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+    }
 
     function update() {
       if (!input || !button) return;
@@ -1336,38 +1382,367 @@
       try { window.localStorage.setItem(COUNT_KEY, String(n + 1)); } catch (err2) { /* ignore */ }
     }
 
-    function release() {
-      if (!input || !stage) return;
+    function clearTimers() {
+      while (timers.length) window.clearTimeout(timers.pop());
+    }
+
+    function say(text) {
+      if (!ritual) return;
+      ritual.classList.remove('is-shown');
+      // Restart the fade even when the same line is set twice in a row.
+      void ritual.offsetWidth;
+      ritual.textContent = text;
+      ritual.classList.add('is-shown');
+    }
+
+    function setStage(reset) {
+      if (!activity) return;
+      activity.classList.toggle('is-ritual', !reset);
+      if (reset && stage) {
+        $$('.release-lantern', stage).forEach(function (el) {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        });
+        if (empty) empty.classList.remove('is-watching');
+      }
+    }
+
+    // A lantern carrying the sentence rises. It is the only copy of the words,
+    // and it goes when the minute is over.
+    function lantern(text) {
+      var el = document.createElement('div');
+      el.className = 'release-lantern';
+      el.setAttribute('aria-hidden', 'true');
+      el.textContent = text.length > 110 ? text.slice(0, 110) + '…' : text;
+      el.style.marginLeft = (Math.random() * 30 - 15).toFixed(0) + 'px';
+      stage.appendChild(el);
+      if (empty) empty.classList.add('is-watching');
+      el.addEventListener('animationend', function () {
+        if (el.parentNode) el.parentNode.removeChild(el);
+        if (empty && !stage.querySelector('.release-lantern')) empty.classList.remove('is-watching');
+      });
+    }
+
+    function begin() {
+      if (!input || !stage || running) return;
       var text = input.value.trim();
       if (!text) return;
 
-      var lantern = document.createElement('div');
-      lantern.className = 'release-lantern';
-      lantern.setAttribute('aria-hidden', 'true');
-      lantern.textContent = text.length > 110 ? text.slice(0, 110) + '…' : text;
-      lantern.style.marginLeft = (Math.random() * 30 - 15).toFixed(0) + 'px';
-      stage.appendChild(lantern);
-      if (empty) empty.classList.add('is-watching');
+      running = true;
+      clearTimers();
+      setStage(false);
+      if (after) after.hidden = true;
+      if (done) done.hidden = true;
+      if (wrapInput) wrapInput.hidden = true;
+      if (message) message.classList.remove('is-shown');
 
-      lantern.addEventListener('animationend', function () {
-        if (lantern.parentNode) lantern.parentNode.removeChild(lantern);
-        if (empty && !stage.querySelector('.release-lantern')) empty.classList.remove('is-watching');
-      });
+      lantern(text);
+      say(LINES[0].text);
 
-      noteSettingDown();
-      Track.event('activity_complete', { activity: 'release' });
-
-      messageIndex = (messageIndex + 1) % MESSAGES.length;
-      if (message) {
-        message.textContent = MESSAGES[messageIndex];
-        message.classList.remove('is-shown');
-        void message.offsetWidth;
-        message.classList.add('is-shown');
+      for (var i = 1; i < LINES.length; i++) {
+        (function (line, isLast) {
+          timers.push(window.setTimeout(function () {
+            say(line.text);
+            if (!isLast) Sound.chime(329.63, 2.2, 0.05);
+          }, line.at * 1000));
+        })(LINES[i], i === LINES.length - 1);
       }
 
+      timers.push(window.setTimeout(finish, TOTAL * 1000 + 1400));
+
+      noteSettingDown();
+      Track.event('letgo_start', { seconds: TOTAL });
       Sound.chime(392, 2.4, 0.08);
+
+      // The words leave the page's memory now; what follows never needs them.
       input.value = '';
       update();
+    }
+
+    function finish() {
+      running = false;
+      clearTimers();
+      if (after) after.hidden = false;
+      prepareCard();
+      Track.event('letgo_complete', { seconds: TOTAL });
+    }
+
+    function reset() {
+      running = false;
+      clearTimers();
+      setStage(true);
+      if (ritual) {
+        ritual.classList.remove('is-shown');
+        ritual.textContent = '';
+      }
+      if (after) after.hidden = true;
+      if (done) done.hidden = true;
+      if (wrapInput) wrapInput.hidden = false;
+      $$('.release-feel').forEach(function (btn) {
+        btn.classList.remove('is-on');
+        btn.setAttribute('aria-pressed', 'false');
+      });
+      if (input) {
+        input.value = '';
+        try { input.focus({ preventScroll: true }); } catch (err) { input.focus(); }
+      }
+      update();
+    }
+
+    /* ---------- the card: a date, one line, and nothing of yours ---------- */
+
+    function letterSpaced(c, text, x, y, track) {
+      var widths = [];
+      var i;
+      var total = 0;
+      for (i = 0; i < text.length; i++) {
+        widths.push(c.measureText(text.charAt(i)).width);
+        total += widths[i];
+      }
+      total += track * (text.length - 1);
+      var left = x - total / 2;
+      var align = c.textAlign;
+      c.textAlign = 'left';
+      for (i = 0; i < text.length; i++) {
+        c.fillText(text.charAt(i), left, y);
+        left += widths[i] + track;
+      }
+      c.textAlign = align;
+    }
+
+    function drawCard() {
+      var W = 1080;
+      var H = 1350;
+      var c = document.createElement('canvas');
+      c.width = W;
+      c.height = H;
+      var g = c.getContext('2d');
+      if (!g) return null;
+
+      // Paper, then a warm light from above and a breath of sage below.
+      var paper = g.createLinearGradient(0, 0, W * 0.35, H);
+      paper.addColorStop(0, '#fdfaf3');
+      paper.addColorStop(0.55, '#faf5ec');
+      paper.addColorStop(1, '#f0ebdf');
+      g.fillStyle = paper;
+      g.fillRect(0, 0, W, H);
+
+      var warm = g.createRadialGradient(W / 2, H * 0.30, 20, W / 2, H * 0.30, W * 0.72);
+      warm.addColorStop(0, 'rgba(255, 246, 226, 0.95)');
+      warm.addColorStop(1, 'rgba(255, 246, 226, 0)');
+      g.fillStyle = warm;
+      g.fillRect(0, 0, W, H);
+
+      // A thin inner rule, like the edge of a card.
+      g.strokeStyle = 'rgba(198, 142, 114, 0.20)';
+      g.lineWidth = 2;
+      g.strokeRect(44, 44, W - 88, H - 88);
+
+      // Raked sand rings around the lantern.
+      g.strokeStyle = 'rgba(198, 142, 114, 0.14)';
+      g.lineWidth = 2;
+      for (var r = 120; r < 470; r += 44) {
+        g.beginPath();
+        g.arc(W / 2, H * 0.315, r, 0, Math.PI * 2);
+        g.stroke();
+      }
+
+      // The lantern itself: a soft light with a small paper body inside it.
+      var glow = g.createRadialGradient(W / 2, H * 0.315, 4, W / 2, H * 0.315, 150);
+      glow.addColorStop(0, 'rgba(255, 226, 170, 0.95)');
+      glow.addColorStop(1, 'rgba(255, 226, 170, 0)');
+      g.fillStyle = glow;
+      g.beginPath();
+      g.arc(W / 2, H * 0.315, 150, 0, Math.PI * 2);
+      g.fill();
+
+      var lw = 66;
+      var lh = 92;
+      var lx = W / 2 - lw / 2;
+      var ly = H * 0.315 - lh / 2;
+      g.fillStyle = 'rgba(255, 251, 240, 0.92)';
+      g.strokeStyle = 'rgba(198, 142, 114, 0.35)';
+      g.lineWidth = 2;
+      g.beginPath();
+      g.roundRect ? g.roundRect(lx, ly, lw, lh, [26]) : g.rect(lx, ly, lw, lh);
+      g.fill();
+      g.stroke();
+      g.strokeStyle = 'rgba(198, 142, 114, 0.22)';
+      g.beginPath();
+      g.roundRect ? g.roundRect(lx + 8, ly + 8, lw - 16, lh - 16, [20]) : g.rect(lx + 8, ly + 8, lw - 16, lh - 16);
+      g.stroke();
+      g.fillStyle = 'rgba(246, 200, 130, 0.95)';
+      g.beginPath();
+      g.arc(W / 2, H * 0.315 + 2, 8, 0, Math.PI * 2);
+      g.fill();
+
+      // The words on the card are the site's, never the visitor's.
+      g.textAlign = 'center';
+      g.textBaseline = 'alphabetic';
+      g.fillStyle = 'rgba(110, 109, 96, 0.85)';
+      g.font = '600 22px "Nunito", "Pretendard", system-ui, sans-serif';
+      letterSpaced(g, 'SIXTY QUIET SECONDS', W / 2, H * 0.545, 5);
+
+      g.fillStyle = '#3e4238';
+      g.font = '500 66px "Lora", Georgia, serif';
+      g.fillText('I let something go.', W / 2, H * 0.625);
+
+      g.fillStyle = 'rgba(110, 109, 96, 0.85)';
+      g.font = '400 28px "Nunito", "Pretendard", system-ui, sans-serif';
+      g.fillText('Kumbi · Mind Sanctuary', W / 2, H * 0.685);
+
+      // The date, in a stamp pressed a little crooked.
+      g.save();
+      g.translate(W / 2, H * 0.805);
+      g.rotate(-4 * Math.PI / 180);
+      g.strokeStyle = 'rgba(198, 142, 114, 0.55)';
+      g.lineWidth = 3;
+      g.beginPath();
+      g.arc(0, 0, 104, 0, Math.PI * 2);
+      g.stroke();
+      g.strokeStyle = 'rgba(198, 142, 114, 0.30)';
+      g.lineWidth = 1;
+      g.beginPath();
+      g.arc(0, 0, 94, 0, Math.PI * 2);
+      g.stroke();
+
+      g.fillStyle = 'rgba(155, 153, 140, 0.95)';
+      g.font = '600 18px "Nunito", "Pretendard", system-ui, sans-serif';
+      letterSpaced(g, 'LET GO', 0, -52, 4);
+      g.fillStyle = 'rgba(123, 91, 70, 0.92)';
+      g.font = '500 34px "Lora", Georgia, serif';
+      g.fillText(prettyToday().replace(' ' + new Date().getFullYear(), ''), 0, 4);
+      g.fillStyle = 'rgba(155, 153, 140, 0.95)';
+      g.font = '600 20px "Nunito", "Pretendard", system-ui, sans-serif';
+      letterSpaced(g, String(new Date().getFullYear()), 0, 48, 3);
+      g.restore();
+
+      g.fillStyle = 'rgba(155, 153, 140, 0.8)';
+      g.font = '400 20px "Nunito", "Pretendard", system-ui, sans-serif';
+      g.fillText('kumbimind.com/let-it-go', W / 2, H - 84);
+
+      return c;
+    }
+
+    function prepareCard() {
+      cardBlob = null;
+      cardFile = null;
+      cardUrl = '';
+      if (shareBtn) shareBtn.hidden = !(navigator.share && window.File && navigator.canShare);
+
+      var canvas;
+      try { canvas = drawCard(); } catch (err) { canvas = null; }
+      if (done) done.hidden = false;
+      if (!canvas) {
+        if (cardImg) cardImg.hidden = true;
+        if (shareBtn) shareBtn.hidden = true;
+        return;
+      }
+
+      if (cardImg) {
+        try {
+          cardUrl = canvas.toDataURL('image/png');
+          cardImg.src = cardUrl;
+          cardImg.hidden = false;
+        } catch (err2) {
+          cardImg.hidden = true;
+        }
+      }
+      if (!canvas.toBlob) return;
+      canvas.toBlob(function (blob) {
+        if (!blob) return;
+        cardBlob = blob;
+        try {
+          cardFile = new File([blob], 'kumbi-let-go-' + isoToday() + '.png', { type: 'image/png' });
+        } catch (err3) {
+          cardFile = null;
+        }
+        if (shareBtn && (!navigator.canShare || !cardFile || !navigator.canShare({ files: [cardFile] }))) {
+          shareBtn.hidden = true;
+        }
+      }, 'image/png');
+    }
+
+    function note(text) {
+      if (doneNote) doneNote.textContent = text;
+    }
+
+    function saveCard() {
+      if (!cardBlob && !cardUrl) {
+        note('The card could not be drawn on this device, but the minute still happened.');
+        return;
+      }
+      if (cardBlob) {
+        var url = URL.createObjectURL(cardBlob);
+        Save.download(url, 'let-go');
+        Track.event('letgo_card', { action: 'save' });
+        note('The card is on its way to your downloads.');
+        return;
+      }
+      Save.download(cardUrl, 'let-go');
+      Track.event('letgo_card', { action: 'save' });
+      note('The card is on its way to your downloads.');
+    }
+
+    function shareCard() {
+      if (!cardFile) { saveCard(); return; }
+      var payload = {
+        files: [cardFile],
+        title: 'Kumbi · Mind Sanctuary',
+        text: 'I took sixty seconds to let something go.'
+      };
+      if (navigator.canShare && !navigator.canShare({ files: [cardFile] })) {
+        saveCard();
+        return;
+      }
+      navigator.share(payload).then(function () {
+        Track.event('letgo_card', { action: 'share' });
+        note('Thank you for passing the minute on.');
+      }).catch(function (err) {
+        if (err && err.name === 'AbortError') return;
+        note('Sharing is not open here, so the card is saved instead.');
+        saveCard();
+      });
+    }
+
+    function copyLink() {
+      var link = 'https://kumbimind.com/let-it-go/';
+      function ok() {
+        Track.event('letgo_card', { action: 'copy' });
+        note('The link is copied. It opens this minute, not what you wrote.');
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(ok, fallback);
+        return;
+      }
+      fallback();
+
+      function fallback() {
+        var box = document.createElement('textarea');
+        box.value = link;
+        box.setAttribute('readonly', 'readonly');
+        box.style.position = 'fixed';
+        box.style.left = '-9999px';
+        document.body.appendChild(box);
+        box.select();
+        var doneOk = false;
+        try { doneOk = document.execCommand('copy'); } catch (err) { doneOk = false; }
+        if (box.parentNode) box.parentNode.removeChild(box);
+        note(doneOk ? 'The link is copied. It opens this minute, not what you wrote.'
+          : 'Copy this address instead: kumbimind.com/let-it-go');
+      }
+    }
+
+    function chooseFeeling(btn) {
+      var feel = btn.getAttribute('data-feel') || '';
+      $$('.release-feel').forEach(function (other) {
+        var on = other === btn;
+        other.classList.toggle('is-on', on);
+        other.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      Track.event('letgo_checkin', { feeling: feel });
+      Sound.chime(feel === 'lighter' ? 659.25 : 523.25, 1.4, 0.03);
+      // The answer is only counted. A heavy answer gets one gentle line back.
+      note(feel === 'heavier' ? 'Thank you for saying so. Be gentle with yourself today.' : '');
     }
 
     function init() {
@@ -1378,19 +1753,47 @@
       stage = $('#releaseStage');
       empty = $('#releaseEmpty');
       message = $('#releaseMessage');
+      wrapInput = $('#releaseInputWrap');
+      activity = $('#releaseActivity');
+      ritual = $('#releaseRitual');
+      after = $('#releaseAfter');
+      done = $('#releaseDone');
+      cardImg = $('#releaseCardImg');
+      doneNote = $('#releaseDoneNote');
+      shareBtn = $('#releaseShare');
 
       input.addEventListener('input', update);
       input.addEventListener('keydown', function (ev) {
         if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') {
           ev.preventDefault();
-          release();
+          begin();
         }
       });
-      if (button) button.addEventListener('click', release);
+      if (button) button.addEventListener('click', begin);
+
+      $$('.release-feel').forEach(function (btn) {
+        btn.addEventListener('click', function () { chooseFeeling(btn); });
+      });
+
+      var share = $('#releaseShare');
+      if (share) share.addEventListener('click', shareCard);
+      var save = $('#releaseSave');
+      if (save) save.addEventListener('click', saveCard);
+      var copy = $('#releaseCopy');
+      if (copy) copy.addEventListener('click', copyLink);
+      var again = $('#releaseAgain');
+      if (again) again.addEventListener('click', reset);
+
       update();
     }
 
-    return { init: init, enter: function () {}, leave: function () {} };
+    function leave() {
+      // Leaving in the middle of the minute puts the page back where it was;
+      // nothing of what was written is kept by that either.
+      if (running) reset();
+    }
+
+    return { init: init, enter: function () {}, leave: leave };
   })();
 
   /* ---------------------------------------------------------

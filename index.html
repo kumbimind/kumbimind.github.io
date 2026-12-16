@@ -17,6 +17,12 @@
   <meta property="og:title" content="Kumbi · Mind Sanctuary">
   <meta property="og:description" content="A quiet little playground to pause in.">
   <meta property="og:url" content="https://kumbimind.com/">
+  <meta property="og:image" content="https://kumbimind.com/og-kumbi.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Kumbi · Mind Sanctuary — a quiet little playground to rest in.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://kumbimind.com/og-kumbi.png">
   <link rel="canonical" href="https://kumbimind.com/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='86'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E">
   <link rel="preload" href="fonts/lora-latin.woff" as="font" type="font/woff" crossorigin>
@@ -83,6 +89,16 @@
         </div>
 
         <div class="garden-grid">
+          <!-- The signature of this place: one minute, one small ceremony. -->
+          <a class="garden-card garden-card--feature" href="https://kumbimind.com/let-it-go/" data-activity="release" style="--accent:#e7d6c6; --accent-soft:#f6ece2; --accent-ink:#7b5b46">
+            <span class="garden-card__ribbon">The 60-second ritual</span>
+            <span class="garden-card__emoji" aria-hidden="true">🍃</span>
+            <span class="garden-card__title">Let It Go</span>
+            <span class="garden-card__sub">Write it, then watch it go</span>
+            <span class="garden-card__desc">Put one worry into a sentence and give it a quiet minute. It becomes a small lantern that drifts away — and at the end, a card with today's date on it.</span>
+            <span class="garden-card__meta">60 sec · Type &amp; watch</span>
+          </a>
+
           <a class="garden-card" href="https://kumbimind.com/sand-garden/" data-activity="sand" style="--accent:#e9d6b8; --accent-soft:#f7ecd9; --accent-ink:#7d5f3f">
             <span class="garden-card__emoji" aria-hidden="true">🏖️</span>
             <span class="garden-card__title">Zen Sand Garden</span>
@@ -137,14 +153,6 @@
             <span class="garden-card__sub">Eight pairs</span>
             <span class="garden-card__desc">Turn over two cards and find the matching pictures.</span>
             <span class="garden-card__meta">3–6 min · Tap</span>
-          </a>
-
-          <a class="garden-card" href="https://kumbimind.com/let-it-go/" data-activity="release" style="--accent:#e7d6c6; --accent-soft:#f6ece2; --accent-ink:#7b5b46">
-            <span class="garden-card__emoji" aria-hidden="true">🍃</span>
-            <span class="garden-card__title">Let It Go</span>
-            <span class="garden-card__sub">A quiet release</span>
-            <span class="garden-card__desc">Write down what weighs on you, and let it drift away.</span>
-            <span class="garden-card__meta">60 sec · Type &amp; watch</span>
           </a>
 
           <a class="garden-card" href="https://kumbimind.com/breathe/" data-activity="breath" style="--accent:#cfdccb; --accent-soft:#eaf1e6; --accent-ink:#4f6650">
@@ -330,10 +338,10 @@
       <!-- ============ Let It Go ============ -->
       <section class="view" id="view-release" data-view="release" tabindex="-1" hidden>
         <a class="back-link" href="#/">← Back to the sanctuary</a>
-        <div class="activity">
+        <div class="activity" id="releaseActivity">
           <header class="activity__head">
-            <h2 class="activity__title">Let It Go <span class="activity__sub">A quiet release</span></h2>
-            <p class="activity__desc">Write down whatever is on your mind. Then let it drift away: it becomes a small lantern and slowly fades over the next minute. Nothing you write is kept anywhere, not even here.</p>
+            <h2 class="activity__title">Let It Go <span class="activity__sub">The 60-second ritual</span></h2>
+            <p class="activity__desc">Write down whatever is on your mind, then give it a minute. Your sentence becomes a small lantern that grows lighter and further away over sixty seconds, with a quiet line to keep you company. Nothing you write is kept anywhere, not even here.</p>
           </header>
 
           <div class="release-stage" id="releaseStage">
@@ -343,16 +351,42 @@
             <p class="release-empty" id="releaseEmpty">What you write rests here for a moment, then drifts away.</p>
           </div>
 
-          <div class="release-input">
+          <p class="release-ritual" id="releaseRitual" role="status" aria-live="polite"></p>
+
+          <div class="release-input" id="releaseInputWrap">
             <label class="visually-hidden" for="releaseInput">What is on your mind right now</label>
             <textarea id="releaseInput" class="release-textarea" maxlength="120" rows="3" placeholder="For example: today felt a little heavy."></textarea>
             <div class="release-actions">
               <span class="release-count" id="releaseCount">0 / 120</span>
-              <button id="releaseBtn" class="primary-btn" type="button" disabled>Let it drift away</button>
+              <button id="releaseBtn" class="primary-btn" type="button" disabled>Let it drift away <span class="btn-hint">60 sec</span></button>
             </div>
           </div>
 
           <p class="status-message release-message" id="releaseMessage" role="status" aria-live="polite"></p>
+
+          <!-- After the minute: one small question. The answer is only counted anonymously. -->
+          <div class="release-after" id="releaseAfter" hidden>
+            <p class="release-checkin__q" id="releaseCheckinQ">How does it feel now?</p>
+            <div class="release-checkin" id="releaseCheckin" role="group" aria-label="How does it feel now?">
+              <button class="release-feel" type="button" data-feel="lighter" aria-pressed="false">Lighter</button>
+              <button class="release-feel" type="button" data-feel="same" aria-pressed="false">The same</button>
+              <button class="release-feel" type="button" data-feel="heavier" aria-pressed="false">Heavier</button>
+            </div>
+            <p class="release-checkin__note">Only the choice itself is counted — never a word you wrote.</p>
+          </div>
+
+          <!-- The card holds the date and one line. It never holds what you wrote. -->
+          <div class="release-done" id="releaseDone" hidden>
+            <img class="release-done__card" id="releaseCardImg" alt="A card with today's date and the words I let something go." width="1080" height="1350" hidden>
+            <p class="release-done__line">Thank you for the minute.</p>
+            <div class="release-done__actions">
+              <button id="releaseShare" class="primary-btn" type="button" hidden>Share this moment</button>
+              <button id="releaseSave" class="ghost-btn small" type="button">Save the card</button>
+              <button id="releaseCopy" class="ghost-btn small" type="button">Copy the link</button>
+              <button id="releaseAgain" class="ghost-btn small" type="button">Write something else</button>
+            </div>
+            <p class="release-done__note" id="releaseDoneNote" role="status" aria-live="polite"></p>
+          </div>
         </div>
       </section>
 

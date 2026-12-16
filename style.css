@@ -1971,7 +1971,10 @@ html.is-calm .garden-card {
   transition-duration: 0.01s;
 }
 
-html.is-calm .release-lantern { animation-duration: 18s; }
+/* The lantern keeps its full minute in every mode: the lines that keep it
+   company change at 15 · 30 · 45 · 60 seconds, so a shorter fade would part
+   company with them. A slow dimming is not the kind of motion calm mode is for. */
+html.is-calm .release-lantern { animation-duration: 60s; }
 
 html.is-calm .hue-board.is-solved .tile,
 html.is-calm .card.is-matched { animation: none; }
@@ -1979,7 +1982,7 @@ html.is-calm .card.is-matched { animation: none; }
 html.is-calm .breath-circle { transition-timing-function: linear; }
 
 @media (prefers-reduced-motion: reduce) {
-  .release-lantern { animation-duration: 12s; }
+  .release-lantern { animation-duration: 60s; }
   .mote { animation: none; }
 }
 
@@ -2447,4 +2450,208 @@ a.guide-cta__link {
    in-panel back link would only repeat itself. */
 .page-play .back-link {
   display: none;
+}
+
+/* =========================================================
+   Phase 2 — Let It Go as the signature minute, and a card
+   ========================================================= */
+
+/* ---------- The one card that is set apart ---------- */
+
+.garden-card--feature {
+  grid-column: span 2;
+  background:
+    radial-gradient(120% 110% at 100% 0%, #fdf2e4 0%, rgba(255, 253, 248, 0) 68%),
+    radial-gradient(100% 120% at 0% 100%, #f8eee2 0%, rgba(255, 253, 248, 0) 62%),
+    rgba(255, 253, 248, 0.9);
+  box-shadow: 0 26px 54px -40px rgba(120, 92, 62, 0.7);
+}
+
+.garden-card--feature::before {
+  content: "";
+  position: absolute;
+  right: -60px;
+  top: -70px;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 236, 205, 0.85), rgba(255, 236, 205, 0) 70%);
+  pointer-events: none;
+}
+
+.garden-card__ribbon {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 1;
+  padding: 4px 11px;
+  font-size: 0.575rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7b5b46;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(198, 142, 114, 0.38);
+  border-radius: 999px;
+}
+
+/* ---------- The minute itself ---------- */
+
+.release-ritual {
+  margin: 2px 0 16px;
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  line-height: 1.78;
+  text-align: center;
+  color: var(--ink-soft);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 1.3s var(--ease), transform 1.3s var(--ease);
+}
+
+.release-ritual:empty {
+  margin: 0;
+  min-height: 0;
+}
+
+.release-ritual.is-shown {
+  opacity: 1;
+  transform: none;
+}
+
+.release-input[hidden],
+.release-after[hidden],
+.release-done[hidden],
+.release-done__card[hidden],
+#releaseShare[hidden] {
+  display: none;
+}
+
+.btn-hint {
+  margin-left: 9px;
+  font-size: 0.645rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.66;
+}
+
+/* ---------- After the minute: one question ---------- */
+
+.release-after {
+  margin-top: 18px;
+  padding: 20px 18px 17px;
+  text-align: center;
+  border-radius: 20px;
+  background: rgba(255, 253, 248, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: var(--shadow-sm);
+  animation: softRise 0.9s var(--ease) both;
+}
+
+.release-checkin__q {
+  margin: 0 0 13px;
+  font-family: var(--serif);
+  font-size: 1.06rem;
+  color: var(--ink);
+}
+
+.release-checkin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.release-feel {
+  padding: 9px 19px;
+  font-family: var(--sans);
+  font-size: 0.855rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(88, 74, 54, 0.12);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.3s var(--ease), border-color 0.3s var(--ease),
+    color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+
+.release-feel:hover {
+  transform: translateY(-1px);
+  border-color: rgba(198, 142, 114, 0.6);
+  color: var(--ink);
+}
+
+.release-feel.is-on {
+  color: #7b5b46;
+  background: #fffaf3;
+  border-color: rgba(198, 142, 114, 0.7);
+  box-shadow: 0 0 0 3px rgba(198, 142, 114, 0.13);
+}
+
+.release-checkin__note {
+  margin: 13px 0 0;
+  font-size: 0.735rem;
+  color: var(--ink-faint);
+}
+
+/* ---------- The card with the date on it ---------- */
+
+.release-done {
+  margin-top: 20px;
+  text-align: center;
+  animation: softRise 1s var(--ease) both;
+}
+
+.release-done__line {
+  margin: 0 0 15px;
+  font-family: var(--serif);
+  font-size: 1.08rem;
+  color: var(--ink);
+}
+
+.release-done__card {
+  display: block;
+  width: min(258px, 68%);
+  height: auto;
+  margin: 0 auto 18px;
+  border-radius: 13px;
+  border: 1px solid rgba(198, 142, 114, 0.22);
+  box-shadow: 0 26px 50px -36px rgba(88, 74, 54, 0.8);
+  transform: rotate(-1.6deg);
+}
+
+.release-done__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.release-done__note {
+  min-height: 1.3em;
+  margin: 13px 0 0;
+  font-size: 0.775rem;
+  line-height: 1.65;
+  color: var(--ink-faint);
+}
+
+@keyframes softRise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+html.is-calm .release-ritual,
+html.is-calm .release-after,
+html.is-calm .release-done {
+  animation: none;
+  transition-duration: 0.01s;
+}
+
+@media (max-width: 420px) {
+  /* Two columns on a phone: the signature card keeps its sentence. */
+  .garden-card--feature .garden-card__desc { display: block; }
+  .garden-card__ribbon { font-size: 0.53rem; padding: 3px 9px; top: 11px; right: 11px; }
+  .release-done__card { width: min(230px, 78%); }
 }
