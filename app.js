@@ -86,6 +86,22 @@
   }
 
   /* ---------------------------------------------------------
+     Quiet measurement (GA4)
+     Sends an event only when the Google tag is actually on the page.
+     In the mini-app, or with analytics blocked, gtag is absent or inert,
+     so this is a no-op and never throws.
+     --------------------------------------------------------- */
+  var Track = (function () {
+    function send(name, params) {
+      try {
+        if (typeof window.gtag !== 'function') return;
+        window.gtag('event', name, params || {});
+      } catch (err) { /* measurement must never interrupt a play */ }
+    }
+    return { event: send };
+  })();
+
+  /* ---------------------------------------------------------
      A calmer mode
      Fewer drifting lights, no entrance motion, gentler transitions.
      It also follows the phone's own reduce-motion setting until the
@@ -527,6 +543,7 @@
       btn.addEventListener('click', function () {
         var on = Sound.setEnabled(!Sound.isEnabled());
         setSoundUI(on);
+        Track.event('ambient_toggle', { enabled: on ? 'on' : 'off' });
       });
     }
     setSoundUI(Sound.isEnabled());
@@ -717,6 +734,7 @@
       } catch (err) { /* ignore */ }
       paint();
       Sound.chime(chosen ? 659.25 : 523.25, 0.8, 0.025);
+      if (chosen) Track.event('checkin_select', { mood: chosen });
     }
 
     function init() {
@@ -977,6 +995,7 @@
       setText(statusEl, 'Every color found its place. I hope your mind feels a little lighter too.');
       Sound.chime(523.25, 3, 0.12);
       window.setTimeout(function () { Sound.chime(783.99, 3.2, 0.08); }, 460);
+      Track.event('activity_complete', { activity: 'hue' });
       return true;
     }
 
@@ -1203,6 +1222,7 @@
           if (matched === SYMBOLS.length) {
             setText(statusEl, 'All eight pairs are in their places. That’s lovely.');
             Sound.chime(783.99, 3, 0.09);
+            Track.event('activity_complete', { activity: 'memory', turns: moves });
           }
         }, 380);
       } else {
@@ -1294,6 +1314,7 @@
       });
 
       noteSettingDown();
+      Track.event('activity_complete', { activity: 'release' });
 
       messageIndex = (messageIndex + 1) % MESSAGES.length;
       if (message) {
@@ -1397,6 +1418,7 @@
     var step = 0;
     var cycles = 0;
     var running = false;
+    var completedOnce = false;
 
     function find(id) {
       for (var i = 0; i < PATTERNS.length; i++) {
@@ -1470,6 +1492,10 @@
         if (step === 0) {
           cycles += 1;
           setText(cycleEl, 'Round ' + cycles + '.');
+          if (!completedOnce) {
+            completedOnce = true;
+            Track.event('activity_complete', { activity: 'breath', rhythm: pattern.id });
+          }
         }
         setPhase(pattern.phases[step]);
         scheduleNext();
@@ -1488,6 +1514,7 @@
       step = 0;
       cycles = 1;
       running = true;
+      completedOnce = false;
       setText(cycleEl, 'Round 1.');
       if (startBtn) startBtn.hidden = true;
       if (stopBtn) stopBtn.hidden = false;
@@ -1520,6 +1547,7 @@
       try { window.localStorage.setItem(KEY, pattern.id); } catch (err) { /* ignore */ }
       paintPattern();
       Sound.chime(523.25, 0.7, 0.028);
+      Track.event('breath_pattern_select', { pattern: next.id });
       if (wasRunning) start();
     }
 
@@ -1875,6 +1903,7 @@
       if (saveBtn) {
         saveBtn.addEventListener('click', function () {
           var ok = Save.fromCanvas(canvas, 'sand-garden', '#eeddbf');
+          if (ok) Track.event('export_png', { activity: 'sand' });
           setText(statusEl, ok
             ? 'Saved as a picture — the rake lines and every pebble are in it.'
             : 'The picture could not be saved just now. Try once more.');
@@ -2633,6 +2662,7 @@
         setText(statusEl, 'Every thread is lying smooth. That’s lovely.');
         if (nextBtn) nextBtn.hidden = false;
         Sound.chime(587.33, 2.6, 0.1);
+        Track.event('activity_complete', { activity: 'untangle' });
       }
     }
 
@@ -3076,6 +3106,7 @@
           capturing = true;
           draw();
           var ok = Save.fromCanvas(canvas, 'stone-stack', '#f6f0e4');
+          if (ok) Track.event('export_png', { activity: 'stones' });
           capturing = false;
           draw();
           setText(statusEl, ok
@@ -3356,6 +3387,7 @@
       if (saveBtn) {
         saveBtn.addEventListener('click', function () {
           var ok = Save.fromSvg(svg, 'mandala', '#faf5ec');
+          if (ok) Track.event('export_png', { activity: 'mandala' });
           setText(statusEl, ok
             ? 'Saved as a picture. Every color you chose is in it.'
             : 'The picture could not be saved just now. Try once more.');
@@ -3671,6 +3703,7 @@
       }
       if (!build()) return false;
       started = true;
+      Track.event('sound_start', { activity: 'sound' });
       bus.gain.cancelScheduledValues(c.currentTime);
       bus.gain.setValueAtTime(Math.max(bus.gain.value, 0.0001), c.currentTime);
       bus.gain.linearRampToValueAtTime(Math.max(0.0001, levelFromPercent(masterValue, 1)), c.currentTime + 1.2);
@@ -3837,7 +3870,10 @@
           btn.setAttribute('data-min', String(min));
           btn.setAttribute('aria-pressed', 'false');
           btn.textContent = min ? min + ' min' : 'Off';
-          btn.addEventListener('click', function () { setSleep(min); });
+          btn.addEventListener('click', function () {
+            setSleep(min);
+            Track.event('sound_timer_select', { minutes: min });
+          });
           els.choices.appendChild(btn);
         });
       }
@@ -3926,6 +3962,7 @@
     }
 
     currentView = name;
+    if (name !== 'home') Track.event('activity_open', { activity: name });
     // The home music sounds on the home screen only.
     Sound.onViewChange(name);
     // Away from the home screen the nudge goes with it.
