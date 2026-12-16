@@ -16,12 +16,12 @@
   <link rel="preload" href="../fonts/nunito-latin.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="../style.css">
   <title>Sound Room — Mix Rain, Wind and Fire Sounds | Kumbi</title>
-  <meta name="description" content="Six soft sounds — rain, wind, fire, night crickets, brown noise and a quiet tone — mixed with your own sliders, with a sleep timer that fades them out.">
+  <meta name="description" content="Six soft sounds — rain, wind, fire, night crickets, brown noise and a quiet tone — mixed with your own sliders, with three rooms already made, a Meander drift and a sleep timer that fades them out.">
   <link rel="canonical" href="https://kumbimind.com/sound-room/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Kumbi · Mind Sanctuary">
   <meta property="og:title" content="Sound Room — Mix Rain, Wind and Fire Sounds | Kumbi">
-  <meta property="og:description" content="Six soft sounds — rain, wind, fire, night crickets, brown noise and a quiet tone — mixed with your own sliders, with a sleep timer that fades them out.">
+  <meta property="og:description" content="Six soft sounds — rain, wind, fire, night crickets, brown noise and a quiet tone — mixed with your own sliders, with three rooms already made, a Meander drift and a sleep timer that fades them out.">
   <meta property="og:url" content="https://kumbimind.com/sound-room/">
   <meta property="og:image" content="https://kumbimind.com/og-kumbi.png">
   <meta property="og:image:width" content="1200">
@@ -29,7 +29,7 @@
   <meta property="og:image:alt" content="Kumbi · Mind Sanctuary — a quiet little playground to rest in, with a 60-second letting go.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Sound Room — Mix Rain, Wind and Fire Sounds | Kumbi">
-  <meta name="twitter:description" content="Six soft sounds — rain, wind, fire, night crickets, brown noise and a quiet tone — mixed with your own sliders, with a sleep timer that fades them out.">
+  <meta name="twitter:description" content="Six soft sounds — rain, wind, fire, night crickets, brown noise and a quiet tone — mixed with your own sliders, with three rooms already made, a Meander drift and a sleep timer that fades them out.">
   <meta name="twitter:image" content="https://kumbimind.com/og-kumbi.png">
   <script type="application/ld+json">
 {
@@ -39,7 +39,7 @@
       "@type": "WebApplication",
       "name": "Sound Room",
       "url": "https://kumbimind.com/sound-room/",
-      "description": "Six soft sounds — rain, wind, fire, night crickets, brown noise and a quiet tone — mixed with your own sliders, with a sleep timer that fades them out.",
+      "description": "Six soft sounds — rain, wind, fire, night crickets, brown noise and a quiet tone — mixed with your own sliders, with three rooms already made, a Meander drift and a sleep timer that fades them out.",
       "applicationCategory": "LifestyleApplication",
       "applicationSubCategory": "Relaxation",
       "operatingSystem": "Any",
@@ -165,6 +165,13 @@
             <p class="mixer-begin__note" id="mixerBeginNote">The room is silent until you begin. Your sliders are just as you left them.</p>
           </div>
 
+          <!-- Three rooms already made. Each one just moves the sliders. -->
+          <div class="sound-presets" id="soundPresets">
+            <p class="sound-presets__label">Or start from a room already made</p>
+            <div class="sound-presets__row" id="soundPresetRow" role="group" aria-label="Rooms already made"></div>
+            <p class="sound-presets__note" id="soundPresetNote" role="status" aria-live="polite"></p>
+          </div>
+
           <div class="mixer" id="mixer"></div>
 
           <div class="mixer-master" id="mixerMasterRow">
@@ -173,6 +180,15 @@
               <span class="mixer-row__value" id="mixMasterValue">70</span>
             </div>
             <input id="mixMaster" class="mix-slider" type="range" min="0" max="100" step="1" value="70" aria-label="Master volume for the whole room">
+          </div>
+
+          <!-- Meander: the levels drift a little on their own. -->
+          <div class="meander" id="meanderRow">
+            <button class="meander-toggle" id="meanderToggle" type="button" aria-pressed="false">
+              <span class="meander-toggle__knob" aria-hidden="true"></span>
+              <span class="meander-toggle__label">Meander</span>
+            </button>
+            <p class="meander__note">Let the levels rise and fall a little on their own, so the room never repeats itself exactly. Turn it off and every slider goes back to where you set it.</p>
           </div>
 
           <div class="sleep-timer" id="sleepTimer">
@@ -188,12 +204,14 @@
       <article class="prose">
       <h2>What it is</h2>
       <p>Sound Room is a small mixer. Six sounds are available: rain, wind, fire, night crickets, brown noise, and a soft low tone. Each has its own slider, and there is one more for everything together. Nothing starts until you press Begin listening, and your levels are remembered on your own device for next time.</p>
+      <p>If you would rather not build a mix from nothing, three rooms are already made: Rainy Study, Fireside Night and Deep Brown Rest. Choosing one moves the sliders for you, and you can then adjust any of them by hand. Meander is a switch for anyone who finds a perfectly steady loop too mechanical: while it is on, every sound you have raised drifts up and down a little on its own — so slowly and so slightly that you may only notice it after a while. Turning Meander off puts each slider back exactly where you set it.</p>
       <p>Every sound is made in your browser as you listen — filtered noise, a slow wobble, a scatter of small crackles. No audio files are downloaded, nothing streams, and nothing leaves your device. There is also a sleep timer: choose 15, 30 or 60 minutes and the room fades out on its own, quietly enough that you may not notice it stop.</p>
 
       <h2>How to use it</h2>
       <ol>
         <li>Press Begin listening. The room is silent until you do.</li>
-        <li>Bring up one sound first — rain at about half is a good start — and add the others gradually.</li>
+        <li>Bring up one sound first — rain at about half is a good start — and add the others gradually. Or press one of the three rooms already made and let it set the levels for you.</li>
+        <li>Switch Meander on if you would like the levels to drift a little on their own, and off again when you want them to stay where you put them.</li>
         <li>Use Everything together to set the overall level, and keep it low: this is meant to sit under your attention, not over it.</li>
         <li>Set Drift off after to 15, 30 or 60 minutes if you are using it to fall asleep.</li>
         <li>Your mix is saved on this device, so the room comes back as you left it.</li>

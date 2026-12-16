@@ -865,6 +865,191 @@
   })();
 
   /* ---------------------------------------------------------
+     Today's one small thing
+     The date picks one play and one sentence, so the home screen has a
+     quiet suggestion that changes daily. Nothing is fetched and nothing is
+     stored: the same day gives the same pick to everyone, and leaving the
+     suggestion alone costs nothing.
+     --------------------------------------------------------- */
+  var DayPick = (function () {
+    // A fixed order, picked by the date. The sentences are the whole of the
+    // suggestion — one line, in the voice of the place.
+    var PICKS = [
+      { view: 'release', line: 'Put one worry into a sentence and give it a quiet minute.' },
+      { view: 'rain', line: 'Wipe a little mist from the glass and let the rain fall.' },
+      { view: 'sand', line: 'Rake a few lines through the sand and set down one pebble.' },
+      { view: 'breath', line: 'Three slow rounds of breathing, and then stop.' },
+      { view: 'untangle', line: 'Pull one thread at a time until nothing crosses.' },
+      { view: 'sound', line: 'Mix a small room of sound and let it sit under the day.' },
+      { view: 'stones', line: 'Set one pebble on another and find the balance.' },
+      { view: 'mandala', line: 'Fill a single petal with whatever color draws you.' },
+      { view: 'hue', line: 'Blend the two ends of the row into one soft flow.' },
+      { view: 'memory', line: 'Turn over two cards. Nothing here is being timed.' }
+    ];
+
+    function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+    // The listener's own date, so the pick turns over at their midnight.
+    function dayKey(date) {
+      var d = date || new Date();
+      return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    }
+
+    function seed(text) {
+      var h = 2166136261;
+      for (var i = 0; i < text.length; i++) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul ? Math.imul(h, 16777619) : (h * 16777619);
+      }
+      return Math.abs(h >>> 0);
+    }
+
+    function render() {
+      var box = $('#dayPick');
+      var link = $('#dayPickLink');
+      if (!box || !link) return;
+      var pick = PICKS[seed(dayKey()) % PICKS.length];
+      // The card already on the page lends its name, its picture and its
+      // colors, so the suggestion looks like the play it suggests.
+      var card = $('.garden-card[data-activity="' + pick.view + '"]');
+      if (!card) {
+        box.hidden = true;
+        return;
+      }
+      var titleNode = card.querySelector('.garden-card__title');
+      var emojiNode = card.querySelector('.garden-card__emoji');
+      setText($('#dayPickTitle'), titleNode ? titleNode.textContent : '');
+      setText($('#dayPickLine'), pick.line);
+      setText($('#dayPickEmoji'), emojiNode ? emojiNode.textContent : '🌿');
+      link.setAttribute('href', card.getAttribute('href') || '#/');
+      link.setAttribute('data-activity', pick.view);
+      link.setAttribute('aria-label', 'Today’s one small thing — ' + (titleNode ? titleNode.textContent : '') + '. ' + pick.line);
+      ['--accent', '--accent-soft', '--accent-ink'].forEach(function (name) {
+        var value = card.style.getPropertyValue(name);
+        if (value) link.style.setProperty(name, value);
+      });
+      box.hidden = false;
+    }
+
+    function init() {
+      render();
+      var link = $('#dayPickLink');
+      if (link) {
+        link.addEventListener('click', function () {
+          Track.event('daily_pick_click', { activity: link.getAttribute('data-activity') || '' });
+        });
+      }
+      // A phone left open overnight should wake to the new day's pick.
+      onVisibility(function (visible) {
+        if (visible) render();
+      });
+    }
+
+    return { init: init, render: render };
+  })();
+
+  /* ---------------------------------------------------------
+     Seven quiet days
+     One small mark for each of the last seven days on which a play was
+     opened. It lives only in this browser and it is a record, never a task:
+     no streak, no count, no reminder, and a skipped day simply stays empty.
+     --------------------------------------------------------- */
+  var QuietWalk = (function () {
+    var KEY = 'kumbi.walk';
+    var DAYS = 7;
+    // Today's mark is drawn once, when it is new in this visit; after that the
+    // row simply sits there.
+    var justFilled = false;
+    var WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+      'August', 'September', 'October', 'November', 'December'];
+
+    function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+    function keyOf(date) {
+      return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
+    }
+
+    function read() {
+      var raw = null;
+      try { raw = window.localStorage.getItem(KEY); } catch (err) { return []; }
+      if (!raw) return [];
+      var list = null;
+      try { list = JSON.parse(raw); } catch (err) { list = null; }
+      if (!list || !list.length) return [];
+      var out = [];
+      for (var i = 0; i < list.length; i++) {
+        if (typeof list[i] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(list[i])) out.push(list[i]);
+      }
+      return out;
+    }
+
+    function write(list) {
+      try { window.localStorage.setItem(KEY, JSON.stringify(list.slice(-70))); } catch (err) { /* ignore */ }
+    }
+
+    // Called when a play opens. One date a day, however many plays that day.
+    function mark(name) {
+      if (!name || name === 'home') return false;
+      var list = read();
+      var today = keyOf(new Date());
+      if (list.indexOf(today) !== -1) return false;
+      list.push(today);
+      write(list);
+      justFilled = true;
+      Track.event('quiet_day_filled', { activity: name });
+      return true;
+    }
+
+    function render() {
+      var box = $('#quietWalk');
+      var row = $('#quietWalkDays');
+      if (!box || !row) return;
+      var list = read();
+      if (!list.length) {
+        box.hidden = true;
+        return;
+      }
+      var today = new Date();
+      var todayKey = keyOf(today);
+      row.innerHTML = '';
+      var filled = 0;
+      // Oldest on the left, today on the right, so the marks read like a walk.
+      for (var i = DAYS - 1; i >= 0; i--) {
+        var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+        var k = keyOf(d);
+        var on = list.indexOf(k) !== -1;
+        if (on) filled += 1;
+        var cell = document.createElement('span');
+        cell.className = 'walk__day' + (on ? ' is-on' : '') + (k === todayKey ? ' is-today' : '') +
+          (justFilled && on && k === todayKey ? ' is-new' : '');
+        cell.setAttribute('role', 'img');
+        cell.setAttribute('title', WEEKDAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()]);
+        cell.setAttribute('aria-label', WEEKDAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()] +
+          (on ? ' — you were here' : ' — quiet'));
+        row.appendChild(cell);
+      }
+      var note = $('#quietWalkNote');
+      if (note) {
+        note.textContent = filled >= DAYS
+          ? 'Seven small pauses, one for each of the last seven days.'
+          : 'A small mark for a day you were here. Nothing is counted, and nothing is lost by skipping one.';
+      }
+      box.hidden = false;
+      justFilled = false;
+    }
+
+    function init() {
+      render();
+      onVisibility(function (visible) {
+        if (visible) render();
+      });
+    }
+
+    return { init: init, mark: mark, render: render };
+  })();
+
+  /* ---------------------------------------------------------
      The quiet nudge for the home music
      Shown on the home screen alone, and only while sound is on but the
      browser is still holding the ambient track back. The first touch of
@@ -3869,6 +4054,29 @@
     var DEFAULTS = { rain: 40, wind: 22, fire: 0, crickets: 0, brown: 0, tone: 0 };
     var MASTER_KEY = 'kumbi.sound.master';
     var SLEEP_CHOICES = [0, 15, 30, 60];
+    // Three rooms already made. A preset is only a set of levels, so it costs
+    // nothing and the sliders stay the one place the mix lives.
+    var PRESETS = [
+      {
+        id: 'rainy-study',
+        name: 'Rainy Study',
+        note: 'rain with a little wind, and brown noise underneath — the one for reading.',
+        mix: { rain: 58, wind: 18, fire: 0, crickets: 0, brown: 36, tone: 0 }
+      },
+      {
+        id: 'fireside-night',
+        name: 'Fireside Night',
+        note: 'a small fire, soft wind, and crickets at the edge of it.',
+        mix: { rain: 14, wind: 26, fire: 56, crickets: 20, brown: 22, tone: 6 }
+      },
+      {
+        id: 'deep-brown-rest',
+        name: 'Deep Brown Rest',
+        note: 'deep brown noise and a warm low hum, and almost nothing else.',
+        mix: { rain: 6, wind: 10, fire: 0, crickets: 0, brown: 62, tone: 24 }
+      }
+    ];
+    var MEANDER_KEY = 'kumbi.sound.meander';
 
     var values = {};
     var masterValue = 70;
@@ -3884,6 +4092,15 @@
     var sleepEndsAt = 0;
     var sleepWatch = null;
     var sleepTimeout = null;
+    var presetRow = null;
+    var presetNote = null;
+    var activePreset = null;
+    var glide = null;
+    var meanderOn = false;
+    var meanderTimer = null;
+    var meanderWalk = {};
+    var meanderPhase = {};
+    var touchedAt = {};
     var els = {};
 
     /* --- stored levels --- */
@@ -4162,6 +4379,8 @@
       applyAll();
       scheduleCrackle();
       if (els.begin) els.begin.hidden = true;
+      // A room left meandering begins drifting again as soon as it sounds.
+      startMeander();
       return true;
     }
 
@@ -4175,6 +4394,12 @@
       sleepMinutes = 0;
       sleepEndsAt = 0;
       stopCrackle();
+      if (meanderTimer) {
+        window.clearInterval(meanderTimer);
+        meanderTimer = null;
+      }
+      meanderWalk = {};
+      meanderPhase = {};
       if (bus && ctxRef) {
         var t = ctxRef.currentTime;
         bus.gain.cancelScheduledValues(t);
@@ -4184,6 +4409,8 @@
       started = false;
       Sound.setHomeHold(false);
       if (els.begin) els.begin.hidden = false;
+      // A drifting level is not the listener's own: put the sliders back.
+      if (meanderOn) restMeander();
       updateSleepUI();
     }
 
@@ -4270,13 +4497,26 @@
     }
 
     function setLayer(id, raw) {
+      if (glide) stopGlide();
+      if (activePreset) {
+        activePreset = null;
+        paintPresets();
+      }
+      touchedAt[id] = Date.now();
+      setBase(id, raw);
+      if (!started) ensureStarted();
+    }
+
+    // One layer's level, on the slider and in the sound, without starting the
+    // room. The presets and Meander use this: the room stays silent until the
+    // listener presses Begin listening, exactly as its note promises.
+    function setBase(id, raw, smooth) {
       var v = clamp(Number(raw) || 0, 0, 100);
       values[id] = v;
       paintSlider($('#mix-' + id), v);
       setText($('#mixval-' + id), String(Math.round(v)));
-      if (!started) ensureStarted();
       if (gains[id] && ctxRef) {
-        gains[id].gain.setTargetAtTime(levelFor(id), ctxRef.currentTime, 0.25);
+        gains[id].gain.setTargetAtTime(levelFor(id), ctxRef.currentTime, smooth === undefined ? 0.25 : smooth);
       }
     }
 
@@ -4287,6 +4527,157 @@
       if (!started) ensureStarted();
       if (bus && ctxRef) {
         bus.gain.setTargetAtTime(Math.max(0.0001, levelFromPercent(masterValue, 1)), ctxRef.currentTime, 0.2);
+      }
+    }
+
+    /* --- the rooms already made --- */
+
+    function paintPresets() {
+      if (!presetRow) return;
+      $$('.preset-chip', presetRow).forEach(function (btn) {
+        var on = btn.getAttribute('data-preset') === activePreset;
+        btn.classList.toggle('is-on', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+
+    function stopGlide() {
+      if (!glide) return;
+      if (glide.raf && window.cancelAnimationFrame) window.cancelAnimationFrame(glide.raf);
+      glide = null;
+    }
+
+    // Sliders travel to the preset's levels rather than jumping, so a room can
+    // be changed while it plays without a step in the sound.
+    function glideTo(mix, ms) {
+      stopGlide();
+      var from = {};
+      var target = {};
+      var i;
+      for (i = 0; i < LAYERS.length; i++) {
+        var id = LAYERS[i].id;
+        from[id] = values[id];
+        target[id] = mix[id] === undefined ? from[id] : clamp(Number(mix[id]) || 0, 0, 100);
+      }
+      var duration = ms || 720;
+      var noFrames = !window.requestAnimationFrame;
+      if (noFrames || motionOff()) {
+        for (i = 0; i < LAYERS.length; i++) setBase(LAYERS[i].id, target[LAYERS[i].id], 0.55);
+        persistValues();
+        return;
+      }
+      var startedAt = null;
+      glide = { raf: 0 };
+      var step = function (now) {
+        if (!glide) return;
+        if (startedAt === null) startedAt = now;
+        var p = clamp((now - startedAt) / duration, 0, 1);
+        var eased = 1 - Math.pow(1 - p, 3);
+        for (var j = 0; j < LAYERS.length; j++) {
+          var lid = LAYERS[j].id;
+          setBase(lid, from[lid] + (target[lid] - from[lid]) * eased, 0.5);
+        }
+        if (p < 1) {
+          glide.raf = window.requestAnimationFrame(step);
+        } else {
+          glide = null;
+          persistValues();
+        }
+      };
+      glide.raf = window.requestAnimationFrame(step);
+    }
+
+    function persistValues() {
+      for (var i = 0; i < LAYERS.length; i++) writeNum(keyFor(LAYERS[i].id), values[LAYERS[i].id]);
+    }
+
+    function applyPreset(preset) {
+      if (!preset) return;
+      activePreset = preset.id;
+      paintPresets();
+      glideTo(preset.mix);
+      if (presetNote) presetNote.textContent = preset.name + ' — ' + preset.note;
+      Track.event('sound_preset_select', { preset: preset.id });
+    }
+
+    /* --- Meander: the levels drift a little on their own --- */
+
+    // A slow random walk added to a slow sine, kept very shallow: enough that
+    // the room never repeats itself exactly, never enough to notice a level
+    // moving. A calmer setting drifts more gently still.
+    function meanderDepth() {
+      return motionOff() ? 0.07 : 0.15;
+    }
+
+    function meanderTick() {
+      if (!meanderOn || !started || !ctxRef) return;
+      var depth = meanderDepth();
+      var now = Date.now();
+      for (var i = 0; i < LAYERS.length; i++) {
+        var layer = LAYERS[i];
+        var id = layer.id;
+        var base = values[id];
+        // A layer the listener has set to silence stays silent.
+        if (base <= 1) {
+          if (gains[id]) gains[id].gain.setTargetAtTime(0, ctxRef.currentTime, 1.6);
+          continue;
+        }
+        var walk = meanderWalk[id];
+        if (walk === undefined) walk = Math.random() * 2 - 1;
+        walk = clamp(walk * 0.86 + (Math.random() * 2 - 1) * 0.42, -1, 1);
+        meanderWalk[id] = walk;
+        var phase = meanderPhase[id];
+        if (phase === undefined) phase = Math.random() * Math.PI * 2;
+        phase += 0.16 + i * 0.013;
+        meanderPhase[id] = phase;
+        var drift = 0.55 * walk + 0.45 * Math.sin(phase);
+        var shown = clamp(base * (1 + depth * drift), 0, 100);
+        if (gains[id]) {
+          gains[id].gain.setTargetAtTime(levelFromPercent(shown, layer.base), ctxRef.currentTime, 1.1);
+        }
+        // A hand on a slider always wins for a moment, so dragging one never
+        // fights the drift.
+        if (now - (touchedAt[id] || 0) > 1600) {
+          paintSlider($('#mix-' + id), shown);
+          setText($('#mixval-' + id), String(Math.round(shown)));
+        }
+      }
+    }
+
+    function startMeander() {
+      if (!meanderOn || !started || meanderTimer) return;
+      meanderTimer = window.setInterval(meanderTick, 900);
+      meanderTick();
+    }
+
+    // The drift stops and every slider goes back to the level the listener set.
+    function restMeander() {
+      if (meanderTimer) {
+        window.clearInterval(meanderTimer);
+        meanderTimer = null;
+      }
+      meanderWalk = {};
+      meanderPhase = {};
+      for (var i = 0; i < LAYERS.length; i++) {
+        var id = LAYERS[i].id;
+        paintSlider($('#mix-' + id), values[id]);
+        setText($('#mixval-' + id), String(Math.round(values[id])));
+        if (gains[id] && ctxRef) {
+          gains[id].gain.setTargetAtTime(levelFor(id), ctxRef.currentTime, 0.7);
+        }
+      }
+    }
+
+    function setMeander(next, remember) {
+      meanderOn = !!next;
+      if (els.meander) {
+        els.meander.classList.toggle('is-on', meanderOn);
+        els.meander.setAttribute('aria-pressed', meanderOn ? 'true' : 'false');
+      }
+      if (meanderOn) startMeander();
+      else restMeander();
+      if (remember) {
+        try { window.localStorage.setItem(MEANDER_KEY, meanderOn ? 'on' : 'off'); } catch (err) { /* ignore */ }
       }
     }
 
@@ -4337,6 +4728,22 @@
         els.master.addEventListener('change', function () { writeNum(MASTER_KEY, Number(els.master.value)); });
       }
 
+      if (presetRow) {
+        presetRow.innerHTML = '';
+        PRESETS.forEach(function (preset) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-chip';
+          btn.setAttribute('data-preset', preset.id);
+          btn.setAttribute('aria-pressed', 'false');
+          btn.title = preset.name + ' — ' + preset.note;
+          btn.textContent = preset.name;
+          btn.addEventListener('click', function () { applyPreset(preset); });
+          presetRow.appendChild(btn);
+        });
+        paintPresets();
+      }
+
       updateSleepUI();
     }
 
@@ -4349,6 +4756,9 @@
       els.begin = $('#mixerBegin');
       els.beginNote = $('#mixerBeginNote');
       els.startBtn = $('#mixerStart');
+      els.meander = $('#meanderToggle');
+      presetRow = $('#soundPresetRow');
+      presetNote = $('#soundPresetNote');
       if (!els.mixer) return;
 
       loadValues();
@@ -4357,6 +4767,16 @@
       if (els.startBtn) {
         els.startBtn.addEventListener('click', function () { ensureStarted(); });
       }
+
+      if (els.meander) {
+        els.meander.addEventListener('click', function () {
+          setMeander(!meanderOn, true);
+          Track.event('sound_meander_toggle', { enabled: meanderOn ? 'on' : 'off' });
+        });
+      }
+      var savedMeander = null;
+      try { savedMeander = window.localStorage.getItem(MEANDER_KEY); } catch (err) { savedMeander = null; }
+      setMeander(savedMeander === 'on', false);
 
       Sound.onChange(function (on) {
         if (on) return;
@@ -4529,9 +4949,14 @@
     if (mod.enter) mod.enter();
     entered[name] = true;
 
-    // A quiet note of where they were last, for the home screen.
-    if (name === 'home') LastPlay.render();
-    else LastPlay.remember(name);
+    // A quiet note of where they were last, and of the days someone stopped by.
+    if (name === 'home') {
+      LastPlay.render();
+      QuietWalk.render();
+    } else {
+      LastPlay.remember(name);
+      QuietWalk.mark(name);
+    }
 
     document.title = singlePlay ? document.title :
       (mod.title ? mod.title + ' · Kumbi Mind Sanctuary' : 'Kumbi · Mind Sanctuary');
@@ -4560,6 +4985,8 @@
     MusicHint.init();
     Arrival.init();
     LastPlay.render();
+    DayPick.init();
+    QuietWalk.init();
 
     Hue.init();
     Memory.init();

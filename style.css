@@ -2668,3 +2668,344 @@ html.is-calm .release-done {
 .release-done__link[hidden] {
   display: none;
 }
+
+/* =========================================================
+   Phase 3 — Sound Room presets and Meander, and the quiet
+   return visits: today's one small thing and seven quiet days
+   ========================================================= */
+
+/* ---------- Today's one small thing (home) ---------- */
+
+.daypick {
+  margin: 0 0 clamp(16px, 3vw, 22px);
+}
+
+.daypick__link {
+  --accent: #ddd5c3;
+  --accent-soft: #f4efe4;
+  --accent-ink: #6e6d60;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(11px, 2.4vw, 16px);
+  padding: 14px clamp(14px, 3vw, 19px) 15px;
+  border-radius: var(--radius-card);
+  color: var(--ink);
+  text-decoration: none;
+  background:
+    radial-gradient(120% 130% at 100% 0%, var(--accent-soft) 0%, rgba(255, 253, 248, 0) 70%),
+    rgba(255, 253, 248, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease),
+    border-color 0.4s var(--ease);
+}
+
+.daypick__link:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: 0 22px 42px -32px rgba(88, 74, 54, 0.8);
+}
+
+.daypick__emoji {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  font-size: 1.15rem;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+}
+
+.daypick__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.daypick__kicker {
+  font-size: 0.605rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  opacity: 0.82;
+}
+
+.daypick__title {
+  font-family: var(--serif);
+  font-size: 1.03rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.daypick__line {
+  font-size: 0.815rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.daypick__go {
+  font-size: 0.95rem;
+  color: var(--accent-ink);
+  opacity: 0.6;
+  transition: transform 0.4s var(--ease), opacity 0.4s var(--ease);
+}
+
+.daypick__link:hover .daypick__go {
+  transform: translateX(3px);
+  opacity: 0.9;
+}
+
+/* ---------- Seven quiet days (home) ---------- */
+
+.walk {
+  margin: clamp(20px, 4vw, 28px) 0 0;
+  text-align: center;
+}
+
+.walk__label {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 0.86rem;
+  letter-spacing: 0.01em;
+  color: var(--ink-soft);
+}
+
+.walk__days {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 11px 0 0;
+}
+
+.walk__day {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(107, 131, 96, 0.34);
+  transition: background-color 0.9s var(--ease), border-color 0.9s var(--ease),
+    box-shadow 0.9s var(--ease);
+}
+
+.walk__day.is-on {
+  background: var(--sage);
+  border-color: var(--sage-deep);
+  box-shadow: 0 0 0 4px rgba(143, 163, 126, 0.13);
+}
+
+.walk__day.is-today {
+  box-shadow: 0 0 0 4px rgba(143, 163, 126, 0.13), 0 0 0 1px rgba(107, 131, 96, 0.3);
+}
+
+.walk__day.is-new {
+  animation: walkFill 1.6s var(--ease) both;
+}
+
+.walk__note {
+  margin: 11px 0 0;
+  font-size: 0.745rem;
+  line-height: 1.65;
+  color: var(--ink-faint);
+}
+
+@keyframes walkFill {
+  0%   { background: rgba(255, 255, 255, 0.62); box-shadow: 0 0 0 0 rgba(143, 163, 126, 0.3); }
+  60%  { background: var(--sage); box-shadow: 0 0 0 7px rgba(143, 163, 126, 0.16); }
+  100% { background: var(--sage); box-shadow: 0 0 0 4px rgba(143, 163, 126, 0.13); }
+}
+
+html.is-calm .daypick__link:hover,
+html.is-calm .daypick__link,
+html.is-calm .walk__day {
+  transition-duration: 0.01s;
+}
+
+html.is-calm .walk__day.is-new {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .daypick__link,
+  .walk__day,
+  .meander-toggle__knob,
+  .preset-chip {
+    transition-duration: 0.01s;
+  }
+
+  .walk__day.is-new {
+    animation: none;
+  }
+}
+
+/* ---------- Sound Room: three rooms already made ---------- */
+
+.sound-presets {
+  margin: 0 0 clamp(16px, 3vw, 22px);
+}
+
+.sound-presets__label {
+  margin: 0 0 10px;
+  font-family: var(--sans);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.sound-presets__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.preset-chip {
+  padding: 8px 15px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 0.83rem;
+  line-height: 1.2;
+  color: var(--ink-soft);
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  transition: color 0.35s var(--ease), background 0.35s var(--ease),
+    border-color 0.35s var(--ease), transform 0.35s var(--ease);
+}
+
+.preset-chip:hover {
+  color: var(--ink);
+  background: #fffdf8;
+  border-color: rgba(143, 163, 126, 0.42);
+  transform: translateY(-1px);
+}
+
+.preset-chip.is-on {
+  color: #3d4f35;
+  background: var(--sage-pale);
+  border-color: rgba(107, 131, 96, 0.5);
+  box-shadow: 0 0 0 1px rgba(107, 131, 96, 0.16);
+}
+
+.sound-presets__note {
+  min-height: 1.5em;
+  margin: 10px 0 0;
+  font-size: 0.785rem;
+  line-height: 1.65;
+  color: var(--sage-deep);
+}
+
+/* ---------- Sound Room: Meander ---------- */
+
+.meander {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: clamp(16px, 3vw, 22px);
+  padding-top: clamp(14px, 2.4vw, 20px);
+  border-top: 1px solid var(--line);
+}
+
+.meander-toggle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 15px 7px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 0.845rem;
+  color: var(--ink-soft);
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid var(--line);
+  transition: color 0.35s var(--ease), background 0.35s var(--ease),
+    border-color 0.35s var(--ease);
+}
+
+.meander-toggle:hover {
+  color: var(--ink);
+  background: #fffdf8;
+  border-color: rgba(143, 163, 126, 0.42);
+}
+
+.meander-toggle__knob {
+  position: relative;
+  width: 30px;
+  height: 17px;
+  border-radius: 999px;
+  background: rgba(143, 163, 126, 0.22);
+  transition: background 0.35s var(--ease);
+}
+
+.meander-toggle__knob::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #fffdf8;
+  box-shadow: 0 2px 5px -2px rgba(88, 74, 54, 0.65);
+  transition: transform 0.35s var(--ease);
+}
+
+.meander-toggle[aria-pressed="true"] {
+  color: #3d4f35;
+  background: var(--sage-pale);
+  border-color: rgba(107, 131, 96, 0.5);
+}
+
+.meander-toggle[aria-pressed="true"] .meander-toggle__knob {
+  background: rgba(107, 131, 96, 0.55);
+}
+
+.meander-toggle[aria-pressed="true"] .meander-toggle__knob::after {
+  transform: translateX(13px);
+}
+
+.meander__note {
+  flex: 1 1 240px;
+  margin: 0;
+  font-size: 0.775rem;
+  line-height: 1.65;
+  color: var(--ink-faint);
+}
+
+@media (max-width: 420px) {
+  .daypick__link {
+    gap: 11px;
+    padding: 13px 14px 14px;
+  }
+
+  .daypick__emoji {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    font-size: 1.05rem;
+  }
+
+  .daypick__line {
+    font-size: 0.79rem;
+  }
+
+  .walk__days {
+    gap: 9px;
+  }
+
+  .preset-chip {
+    padding: 7px 13px;
+    font-size: 0.8rem;
+  }
+
+  .meander__note {
+    font-size: 0.75rem;
+  }
+}

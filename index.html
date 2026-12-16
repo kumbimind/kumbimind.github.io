@@ -88,6 +88,20 @@
           </p>
         </div>
 
+        <!-- One quiet suggestion for today. It follows the date and asks
+             nothing: leaving it alone is a complete answer. -->
+        <div class="daypick" id="dayPick" hidden>
+          <a class="daypick__link" id="dayPickLink" href="#/" data-activity="">
+            <span class="daypick__emoji" id="dayPickEmoji" aria-hidden="true">🌿</span>
+            <span class="daypick__text">
+              <span class="daypick__kicker">Today’s one small thing</span>
+              <span class="daypick__title" id="dayPickTitle"></span>
+              <span class="daypick__line" id="dayPickLine"></span>
+            </span>
+            <span class="daypick__go" aria-hidden="true">→</span>
+          </a>
+        </div>
+
         <div class="garden-grid">
           <!-- The signature of this place: one minute, one small ceremony. -->
           <a class="garden-card garden-card--feature" href="https://kumbimind.com/let-it-go/" data-activity="release" style="--accent:#e7d6c6; --accent-soft:#f6ece2; --accent-ink:#7b5b46">
@@ -175,6 +189,14 @@
         <p class="resume-line" id="resumeLine" hidden>
           <a id="resumeLink" href="#/">Pick up where you left off</a>
         </p>
+
+        <!-- Seven quiet days: a small mark for each day someone stopped by.
+             No streak, no count, and nothing is lost by missing a day. -->
+        <div class="walk" id="quietWalk" hidden>
+          <p class="walk__label">Seven quiet days</p>
+          <div class="walk__days" id="quietWalkDays" role="group" aria-label="The last seven days, marked on each day you were here"></div>
+          <p class="walk__note" id="quietWalkNote">A small mark for a day you were here. Nothing is counted, and nothing is lost by skipping one.</p>
+        </div>
 
         <p class="home__note">Nothing here has a timer, a score, or a reminder.</p>
 
@@ -440,6 +462,13 @@
             <p class="mixer-begin__note" id="mixerBeginNote">The room is silent until you begin. Your sliders are just as you left them.</p>
           </div>
 
+          <!-- Three rooms already made. Each one just moves the sliders. -->
+          <div class="sound-presets" id="soundPresets">
+            <p class="sound-presets__label">Or start from a room already made</p>
+            <div class="sound-presets__row" id="soundPresetRow" role="group" aria-label="Rooms already made"></div>
+            <p class="sound-presets__note" id="soundPresetNote" role="status" aria-live="polite"></p>
+          </div>
+
           <div class="mixer" id="mixer"></div>
 
           <div class="mixer-master" id="mixerMasterRow">
@@ -448,6 +477,15 @@
               <span class="mixer-row__value" id="mixMasterValue">70</span>
             </div>
             <input id="mixMaster" class="mix-slider" type="range" min="0" max="100" step="1" value="70" aria-label="Master volume for the whole room">
+          </div>
+
+          <!-- Meander: the levels drift a little on their own. -->
+          <div class="meander" id="meanderRow">
+            <button class="meander-toggle" id="meanderToggle" type="button" aria-pressed="false">
+              <span class="meander-toggle__knob" aria-hidden="true"></span>
+              <span class="meander-toggle__label">Meander</span>
+            </button>
+            <p class="meander__note">Let the levels rise and fall a little on their own, so the room never repeats itself exactly. Turn it off and every slider goes back to where you set it.</p>
           </div>
 
           <div class="sleep-timer" id="sleepTimer">
