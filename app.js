@@ -5249,6 +5249,9 @@
         for (var j = 0; j < picked.length; j++) list.appendChild(cardEl(picked[j], j));
       }
       setText(statusEl, '');
+      if (list) {
+        list.setAttribute('aria-label', onToday ? 'Today’s three cards' : prettyDate(currentKey) + ' cards');
+      }
       if (dayLabel) {
         setText(dayLabel, onToday ? 'Today · ' + prettyDate(currentKey) : prettyDate(currentKey));
       }
