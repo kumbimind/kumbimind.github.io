@@ -379,11 +379,16 @@
             <p class="choseong-day__label" id="choseongDayLabel">Today</p>
             <button class="ghost-btn small" id="choseongToday" type="button" hidden>Back to today</button>
           </div>
-          <p class="choseong-day__note">The same three cards for everyone, until midnight in Seoul.</p>
+          <p class="choseong-day__note">The same three cards for everyone, and the same three after them, until midnight in Seoul.</p>
 
           <ul class="choseong-cards" id="choseongCards" aria-label="Today's three cards"></ul>
 
           <p class="status-message choseong-status" id="choseongStatus" role="status" aria-live="polite"></p>
+
+          <div class="choseong-next" id="choseongNext" hidden>
+            <button class="choseong-next__btn" id="choseongNextBtn" type="button">Draw another trio →</button>
+            <p class="choseong-next__note">Three more words, none of them one you have already met today.</p>
+          </div>
 
           <div class="choseong-guess" id="choseongGuessWrap">
             <label class="choseong-guess__label" for="choseongGuess">If you would like to guess, in Korean</label>

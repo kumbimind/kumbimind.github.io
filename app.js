@@ -4813,12 +4813,15 @@
   /* ---------------------------------------------------------
      Choseong Cards — three Korean words a day
 
-     Each day has three warm Korean words, shown at first only by the
-     initial consonant of every syllable (초성). The three come from the
+     Each day is dealt in trios of warm Korean words, shown at first only by
+     the initial consonant of every syllable (초성). The trios come from the
      date itself, so everyone who opens the page on the same day in Seoul
-     sees the same cards, and an earlier day can be opened again by turning
-     its date back into cards. Nothing is fetched, and nothing is stored
-     except an optional one-word check-in in this browser.
+     meets the same words in the same order, and an earlier day can be opened
+     again by turning its date back into cards. When all three of a trio are
+     turned over, another trio can be drawn: it walks on through the word pool
+     without repeating a word, and only starts a new round once the pool is
+     spent. Nothing is fetched, and nothing is stored but which trio this
+     browser is on and an optional one-word check-in.
      --------------------------------------------------------- */
   var Choseong = (function () {
     // Two to four syllables, warm and ordinary: weather, small animals,
@@ -4892,6 +4895,10 @@
     ];
     var DAYS_BACK = 7;
     var FEEL_KEY = 'kumbi.choseong.feel';
+    // "day|trio|turned" — the trio this browser is on today and which of its
+    // cards have been turned over, so a reload comes back where it left off.
+    var TRIO_KEY = 'kumbi.choseong.trio';
+    var MAX_TRIO = 120;
     var ORDINAL = ['one', 'two', 'three'];
     var WEEKDAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     var MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
@@ -4915,9 +4922,12 @@
     var feelBox = null;
     var feelChips = null;
     var pastRow = null;
+    var nextWrap = null;
+    var nextBtn = null;
 
     var currentKey = '';
     var onToday = true;
+    var setIndex = 0;
     var picked = [];
     var revealed = [];
     var hintStage = [];
@@ -4996,26 +5006,74 @@
       return initialsOf(word).join('') + syllablesOf(word);
     }
 
-    function wordsFor(key) {
-      var rand = randomFrom(seedOf('choseong:' + key));
-      var pool = WORDS.slice();
-      for (var i = pool.length - 1; i > 0; i--) {
-        var j = Math.floor(rand() * (i + 1));
-        var tmp = pool[i];
-        pool[i] = pool[j];
-        pool[j] = tmp;
+    // The day's trios, in order. The first one is the trio this page has
+    // always shown — the date seeded, then the pool shuffled once. Each trio
+    // after it walks on through the rest of that same shuffled pool, so no
+    // word comes back before the pool is spent; then a new round is shuffled
+    // from the same date, and the page goes round again. Every visitor of the
+    // day meets the same words in the same order, so nothing has to be kept
+    // to make it work.
+    function setsFor(key, need) {
+      var sets = [];
+      var round = 0;
+      while (sets.length < need && round < 60) {
+        var seed = round === 0 ? 'choseong:' + key : 'choseong:' + key + ':r' + round;
+        var rand = randomFrom(seedOf(seed));
+        var pool = WORDS.slice();
+        for (var i = pool.length - 1; i > 0; i--) {
+          var j = Math.floor(rand() * (i + 1));
+          var tmp = pool[i];
+          pool[i] = pool[j];
+          pool[j] = tmp;
+        }
+        var trio = [];
+        var shapes = [];
+        for (var k = 0; k < pool.length; k++) {
+          // Two cards with the same letters and the same length would read as
+          // one card twice, so the second of them waits for the next trio.
+          var shape = shapeOf(pool[k].word);
+          if (shapes.indexOf(shape) !== -1) continue;
+          shapes.push(shape);
+          trio.push(pool[k]);
+          if (trio.length === 3) {
+            sets.push(trio);
+            trio = [];
+            shapes = [];
+            if (sets.length >= need) break;
+          }
+        }
+        round += 1;
       }
-      var out = [];
-      var seen = [];
-      for (var k = 0; k < pool.length && out.length < 3; k++) {
-        // Two cards with the same letters and the same length would read as
-        // one card twice, so the second of them waits for another day.
-        var shape = shapeOf(pool[k].word);
-        if (seen.indexOf(shape) !== -1) continue;
-        seen.push(shape);
-        out.push(pool[k]);
+      return sets;
+    }
+
+    function turnedMask() {
+      var mask = 0;
+      for (var i = 0; i < revealed.length; i++) {
+        if (revealed[i]) mask |= (1 << i);
       }
-      return out;
+      return mask;
+    }
+
+    function readTrio() {
+      var raw = null;
+      try { raw = window.localStorage.getItem(TRIO_KEY); } catch (err) { raw = null; }
+      if (!raw) return null;
+      var parts = raw.split('|');
+      if (parts.length < 2 || !parts[0]) return null;
+      var index = parseInt(parts[1], 10);
+      var mask = parseInt(parts[2], 10);
+      if (!(index >= 0)) index = 0;
+      if (index > MAX_TRIO) index = MAX_TRIO;
+      if (!(mask >= 0 && mask <= 7)) mask = 0;
+      return { day: parts[0], index: index, mask: mask };
+    }
+
+    function saveTrio() {
+      if (!onToday) return;
+      try {
+        window.localStorage.setItem(TRIO_KEY, currentKey + '|' + setIndex + '|' + turnedMask());
+      } catch (err) { /* ignore */ }
     }
 
     function el(tag, className, text) {
@@ -5119,11 +5177,13 @@
       Track.event('choseong_hint', { position: i + 1, stage: hintStage[i] });
     }
 
-    function reveal(i, source) {
-      if (!list || revealed[i] || !picked[i]) return;
+    // The look of a card that has been turned over, without the sound and the
+    // event: a card turned by a tap and one found again after a reload are the
+    // same card, and the page should not sing twice for it.
+    function paintTurned(i) {
+      if (!list || !picked[i]) return;
       var slot = list.children[i];
       if (!slot) return;
-      revealed[i] = true;
       var card = slot.querySelector('.choseong-card');
       if (card) {
         card.classList.add('is-flipped');
@@ -5142,12 +5202,19 @@
         hintBtn.textContent = 'Seen';
         hintBtn.disabled = true;
       }
+    }
+
+    function reveal(i, source) {
+      if (!list || revealed[i] || !picked[i]) return;
+      revealed[i] = true;
+      paintTurned(i);
       Sound.chime(659.25, 1.8, 0.055);
       Track.event('choseong_reveal', { position: i + 1, source: source || 'tap' });
+      saveTrio();
       checkAll();
     }
 
-    function checkAll() {
+    function checkAll(quiet) {
       for (var i = 0; i < picked.length; i++) {
         if (!revealed[i]) return;
       }
@@ -5155,10 +5222,27 @@
         feelBox.hidden = false;
         paintFeels();
       }
+      // Another trio is offered only for today: an earlier day keeps the one
+      // trio it was dealt, so the last seven days stay what they were.
+      if (nextWrap) nextWrap.hidden = !onToday;
       if (celebrated) return;
       celebrated = true;
-      setText(statusEl, 'That’s all three for today. Nothing else is asked of you.');
-      window.setTimeout(function () { Sound.chime(783.99, 3, 0.07); }, 420);
+      setText(statusEl, 'That’s all three of this trio. Another three are here whenever you would like them.');
+      if (!quiet) window.setTimeout(function () { Sound.chime(783.99, 3, 0.07); }, 420);
+    }
+
+    function drawNext() {
+      if (!onToday) return;
+      setIndex = Math.min(setIndex + 1, MAX_TRIO);
+      buildSet(0);
+      saveTrio();
+      Sound.chime(587.33, 1.4, 0.045);
+      Track.event('choseong_next_set', { trio: setIndex + 1 });
+      if (list && list.scrollIntoView) {
+        try {
+          list.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
+        } catch (err) { list.scrollIntoView(); }
+      }
     }
 
     function readFeel() {
@@ -5233,10 +5317,13 @@
       }
     }
 
-    function render(key) {
-      currentKey = key || todayKey();
-      onToday = currentKey === todayKey();
-      picked = wordsFor(currentKey);
+    // Deals the trio the day is on into the page. mask brings back the cards
+    // that were already turned over when the page was left.
+    function buildSet(mask) {
+      var sets = setsFor(currentKey, setIndex + 1);
+      if (!sets.length) return;
+      if (setIndex >= sets.length) setIndex = sets.length - 1;
+      picked = sets[setIndex];
       revealed = [];
       hintStage = [];
       celebrated = false;
@@ -5248,18 +5335,39 @@
         list.innerHTML = '';
         for (var j = 0; j < picked.length; j++) list.appendChild(cardEl(picked[j], j));
       }
+      if (nextWrap) nextWrap.hidden = true;
       setText(statusEl, '');
       if (list) {
         list.setAttribute('aria-label', onToday ? 'Today’s three cards' : prettyDate(currentKey) + ' cards');
       }
       if (dayLabel) {
-        setText(dayLabel, onToday ? 'Today · ' + prettyDate(currentKey) : prettyDate(currentKey));
+        var label = onToday ? 'Today · ' + prettyDate(currentKey) : prettyDate(currentKey);
+        if (onToday && setIndex > 0) label += ' · trio ' + (setIndex + 1);
+        setText(dayLabel, label);
       }
       if (todayBtn) todayBtn.hidden = onToday;
       if (feelBox) feelBox.hidden = true;
       if (guessWrap) guessWrap.hidden = false;
       if (guessInput) guessInput.value = '';
       paintPast();
+      if (mask) {
+        for (var m = 0; m < revealed.length; m++) {
+          if (mask & (1 << m)) {
+            revealed[m] = true;
+            paintTurned(m);
+          }
+        }
+        checkAll(true);
+      }
+    }
+
+    function render(key) {
+      currentKey = key || todayKey();
+      onToday = currentKey === todayKey();
+      var saved = onToday ? readTrio() : null;
+      var restore = saved && saved.day === currentKey ? saved : null;
+      setIndex = restore ? restore.index : 0;
+      buildSet(restore ? restore.mask : 0);
     }
 
     function rollOver() {
@@ -5277,7 +5385,10 @@
       feelBox = $('#choseongFeel');
       feelChips = $('#choseongFeelChips');
       pastRow = $('#choseongPastRow');
+      nextWrap = $('#choseongNext');
+      nextBtn = $('#choseongNextBtn');
 
+      if (nextBtn) nextBtn.addEventListener('click', drawNext);
       if (todayBtn) {
         todayBtn.addEventListener('click', function () { render(todayKey()); });
       }

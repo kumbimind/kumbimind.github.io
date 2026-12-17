@@ -3197,6 +3197,58 @@ html.is-calm .walk__day.is-new {
   color: var(--accent-ink, #5b5675);
 }
 
+.choseong-next {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  margin-top: clamp(14px, 2.8vw, 20px);
+  animation: choseong-next-in 0.5s var(--ease) both;
+}
+
+.choseong-next__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 12px 24px;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #fbf9f4;
+  background: var(--accent-ink, #5b5675);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 14px 24px -16px rgba(91, 86, 117, 0.9);
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease),
+    filter 0.3s var(--ease);
+}
+
+.choseong-next__btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.choseong-next__btn:active {
+  transform: translateY(0);
+  box-shadow: 0 8px 16px -14px rgba(91, 86, 117, 0.9);
+}
+
+.choseong-next__note {
+  margin: 0;
+  font-size: 0.7rem;
+  line-height: 1.55;
+  color: var(--ink-faint);
+  text-align: center;
+}
+
+@keyframes choseong-next-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .choseong-guess {
   width: min(420px, 100%);
   margin: clamp(16px, 3vw, 22px) auto 0;
@@ -3386,8 +3438,13 @@ html.is-calm .choseong-past__chip {
   transition-duration: 0.01s;
 }
 
+html.is-calm .choseong-next {
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .choseong-card__inner { transition-duration: 0.01s; }
+  .choseong-next { animation: none; }
 }
 
 /* =========================================================

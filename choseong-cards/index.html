@@ -73,7 +73,7 @@
           "name": "Why are the same three words shown to everyone?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The day decides them. The date in Seoul is turned into a seed, and the seed picks three words, so every visitor on 17 December 2026 sees the same cards until midnight in Korea. Nothing is stored to make this work, and an earlier day can be opened again from the list of the last seven."
+            "text": "The day decides them. The date in Seoul is turned into a seed, and the seed deals the day's trios in one order, so every visitor on the same day meets the same words in the same order until midnight in Korea. The next trio is not a second guess at random — it is simply the next three in that order. Nothing but the trio you are on is stored in your browser, and an earlier day can be opened again from the list of the last seven."
           }
         },
         {
@@ -81,7 +81,7 @@
           "name": "Does it remember my guess or my answer?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. The words you type are read once, compared, and forgotten — they are not stored and not sent anywhere. The only thing kept in your browser is the answer to the optional question at the end, so that a chip stays chosen if you come back the same day."
+            "text": "No. The words you type are read once, compared, and forgotten — they are not stored and not sent anywhere. The only things kept in your browser are which trio you are on today, so a reload comes back to it, and the answer to the optional question at the end, so that a chip stays chosen if you come back the same day."
           }
         }
       ]
@@ -165,11 +165,16 @@
             <p class="choseong-day__label" id="choseongDayLabel">Today</p>
             <button class="ghost-btn small" id="choseongToday" type="button" hidden>Back to today</button>
           </div>
-          <p class="choseong-day__note">The same three cards for everyone, until midnight in Seoul.</p>
+          <p class="choseong-day__note">The same three cards for everyone, and the same three after them, until midnight in Seoul.</p>
 
           <ul class="choseong-cards" id="choseongCards" aria-label="Today's three cards"></ul>
 
           <p class="status-message choseong-status" id="choseongStatus" role="status" aria-live="polite"></p>
+
+          <div class="choseong-next" id="choseongNext" hidden>
+            <button class="choseong-next__btn" id="choseongNextBtn" type="button">Draw another trio →</button>
+            <p class="choseong-next__note">Three more words, none of them one you have already met today.</p>
+          </div>
 
           <div class="choseong-guess" id="choseongGuessWrap">
             <label class="choseong-guess__label" for="choseongGuess">If you would like to guess, in Korean</label>
@@ -197,8 +202,8 @@
 
       <article class="prose">
       <h2>What it is</h2>
-      <p>Every day this page gives you three Korean words. On the front, each card shows only the initial consonant of every syllable — 초성, choseong — with a small mark of how many syllables the word has. So a three-syllable word like 이슬비 (drizzle) appears as ㅇ ㅅ ㅂ, and nothing else. The back of the card holds the word itself, how to say it in Latin letters, what it means in English, and one quiet line about it.</p>
-      <p>The three words come from the date. Everyone who opens the page on the same day sees the same three cards, and they change at midnight in Seoul — so there is nothing to keep up with, nothing to collect, and no reason to hurry back. The words are ordinary and warm: weather, small animals, a mug, a path, a light in a window — never a test of Korean, and never a riddle with a trick in it.</p>
+      <p>Every day this page opens with three Korean words. On the front, each card shows only the initial consonant of every syllable — 초성, choseong — with a small mark of how many syllables the word has. So a three-syllable word like 이슬비 (drizzle) appears as ㅇ ㅅ ㅂ, and nothing else. The back of the card holds the word itself, how to say it in Latin letters, what it means in English, and one quiet line about it.</p>
+      <p>The three words come from the date. Everyone who opens the page on the same day sees the same three cards, and when all three are turned over there is another trio to draw — and another after that, through a pool of fifty-five words without repeating one, until the pool is spent and it begins again. At midnight in Seoul the whole day starts over. So there is nothing to keep up with, nothing to collect, and no reason to hurry back. The words are ordinary and warm: weather, small animals, a mug, a path, a light in a window — never a test of Korean, and never a riddle with a trick in it.</p>
       <p>You do not need to know any Korean, and you do not need to guess at all. Some people take one look at ㅎ ㅅ, think of 햇살, and enjoy the small click of recognition; others would rather press Hint twice and then turn the card over. Both are the whole of the page. There is no timer, no score, no streak, and no count of how many you have found.</p>
 
       <h2>How to use it</h2>
@@ -207,7 +212,7 @@
         <li>Press Hint for a gentle step: the first syllable and how to say it, then the first letter of the English meaning, then the last syllable. Three steps, and no more.</li>
         <li>Press Reveal — or tap the card — to turn it over. You will see the word, its romanisation, its meaning and one line about it.</li>
         <li>If you would like to guess, type the Korean word into the box and press Check. A right guess turns that card over quietly; a wrong one costs nothing at all.</li>
-        <li>After the third card you can answer one optional question about how the day feels. Then, if you like, open one of the last seven days from the small list underneath.</li>
+        <li>After the third card you can answer one optional question about how the day feels. Then press Draw another trio for three more words that you have not met today, or, if you like, open one of the last seven days from the small list underneath.</li>
       </ol>
 
       <h2>When it helps</h2>
@@ -224,9 +229,9 @@
       <h3>Do I need to know Korean?</h3>
       <p>No. Each card can be turned over without guessing anything, and the back gives the word, a Latin-letter pronunciation, the English meaning and a short line of context. Guessing is optional and a wrong guess is only a wrong guess.</p>
       <h3>Why are the same three words shown to everyone?</h3>
-      <p>The day decides them. The date in Seoul is turned into a seed, and the seed picks three words, so every visitor on 17 December 2026 sees the same cards until midnight in Korea. Nothing is stored to make this work, and an earlier day can be opened again from the list of the last seven.</p>
+      <p>The day decides them. The date in Seoul is turned into a seed, and the seed deals the day's trios in one order, so every visitor on the same day meets the same words in the same order until midnight in Korea. The next trio is not a second guess at random — it is simply the next three in that order. Nothing but the trio you are on is stored in your browser, and an earlier day can be opened again from the list of the last seven.</p>
       <h3>Does it remember my guess or my answer?</h3>
-      <p>No. The words you type are read once, compared, and forgotten — they are not stored and not sent anywhere. The only thing kept in your browser is the answer to the optional question at the end, so that a chip stays chosen if you come back the same day.</p>
+      <p>No. The words you type are read once, compared, and forgotten — they are not stored and not sent anywhere. The only things kept in your browser are which trio you are on today, so a reload comes back to it, and the answer to the optional question at the end, so that a chip stays chosen if you come back the same day.</p>
 
       <p class="prose__note">Kumbi is a quiet corner, not a treatment and not a service. It is not medical advice,
       and nothing here is a substitute for care. When your heart feels very heavy, please talk with someone close to
