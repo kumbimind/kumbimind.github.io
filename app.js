@@ -5233,6 +5233,11 @@
 
     function drawNext() {
       if (!onToday) return;
+      // A page left open past midnight would otherwise deal from yesterday.
+      if (currentKey !== todayKey()) {
+        render(todayKey());
+        return;
+      }
       setIndex = Math.min(setIndex + 1, MAX_TRIO);
       buildSet(0);
       saveTrio();
