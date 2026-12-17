@@ -3009,3 +3009,651 @@ html.is-calm .walk__day.is-new {
     font-size: 0.75rem;
   }
 }
+
+/* =========================================================
+   Choseong Cards — three Korean words a day
+   A card is turned over, not scored: the front holds only the initial
+   consonants of each syllable, the back the word itself.
+   ========================================================= */
+
+.choseong-day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-bottom: 4px;
+}
+
+.choseong-day__label {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 0.98rem;
+  color: var(--accent-ink, #5b5675);
+}
+
+.choseong-day__note {
+  margin: 0 0 clamp(14px, 2.6vw, 20px);
+  font-size: 0.755rem;
+  line-height: 1.6;
+  color: var(--ink-faint);
+}
+
+.choseong-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 2vw, 18px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choseong-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.choseong-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  cursor: pointer;
+  perspective: 1100px;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.choseong-card__inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.68s var(--ease);
+}
+
+.choseong-card.is-showing .choseong-card__inner {
+  transform: rotateY(180deg);
+}
+
+.choseong-card__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 16px 13px;
+  overflow: hidden;
+  text-align: center;
+  border-radius: 20px;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.choseong-card__face--front {
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 60%),
+    var(--accent-soft, #eeeaf3);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: var(--lift-sm), inset 0 0 0 1px rgba(88, 74, 54, 0.05);
+}
+
+.choseong-card.is-showing .choseong-card__face--front {
+  box-shadow: none;
+}
+
+.choseong-card__count {
+  font-family: var(--sans);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--accent-ink, #5b5675);
+  opacity: 0.72;
+}
+
+.choseong-card__initials {
+  font-family: var(--serif);
+  font-size: clamp(1.32rem, 5.4vw, 2.05rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  color: var(--accent-ink, #5b5675);
+}
+
+.choseong-card__hint {
+  min-height: 1.3em;
+  max-width: 24ch;
+  font-size: 0.7rem;
+  line-height: 1.55;
+  color: var(--ink-faint);
+}
+
+.choseong-card__hint.is-on {
+  color: var(--accent-ink, #5b5675);
+  font-weight: 600;
+}
+
+.choseong-card__face--back {
+  transform: rotateY(180deg);
+  background: linear-gradient(165deg, #fffdf8, #fbf7ee);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: var(--lift-sm);
+}
+
+.choseong-card__word {
+  font-family: var(--serif);
+  font-size: clamp(1.28rem, 5.1vw, 1.9rem);
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.choseong-card__rom {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: lowercase;
+  color: var(--accent-ink, #5b5675);
+  opacity: 0.8;
+}
+
+.choseong-card__en {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.83rem;
+  color: var(--ink-soft);
+}
+
+.choseong-card__line {
+  max-width: 26ch;
+  font-size: 0.72rem;
+  line-height: 1.6;
+  color: var(--ink-faint);
+}
+
+.choseong-slot__tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.choseong-slot__tools .ghost-btn {
+  padding: 6px 11px;
+  font-size: 0.76rem;
+}
+
+.choseong-status {
+  margin-top: 16px;
+  text-align: center;
+  color: var(--accent-ink, #5b5675);
+}
+
+.choseong-guess {
+  width: min(420px, 100%);
+  margin: clamp(16px, 3vw, 22px) auto 0;
+  text-align: center;
+}
+
+.choseong-guess__label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 0.755rem;
+  letter-spacing: 0.02em;
+  color: var(--ink-faint);
+}
+
+.choseong-guess__row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.choseong-guess__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 9px 14px;
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.choseong-guess__input:focus {
+  outline: none;
+  border-color: rgba(143, 163, 126, 0.6);
+  box-shadow: 0 0 0 3px rgba(143, 163, 126, 0.14);
+}
+
+.choseong-guess__note {
+  margin: 8px 0 0;
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+}
+
+.choseong-feel {
+  margin: clamp(18px, 3.2vw, 24px) auto 0;
+  padding-top: clamp(16px, 3vw, 22px);
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+
+.choseong-feel__q {
+  margin: 0 0 10px;
+  font-family: var(--serif);
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+
+.choseong-feel__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.choseong-feel__chip {
+  padding: 9px 18px;
+  font-family: var(--sans);
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(88, 74, 54, 0.12);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.3s var(--ease), border-color 0.3s var(--ease),
+    color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+
+.choseong-feel__chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent, #cfcbdd);
+  color: var(--ink);
+}
+
+.choseong-feel__chip.is-on {
+  color: var(--accent-ink, #5b5675);
+  background: #fffdf8;
+  border-color: var(--accent, #cfcbdd);
+  box-shadow: 0 0 0 3px rgba(150, 140, 180, 0.12);
+}
+
+.choseong-feel__note {
+  margin: 11px 0 0;
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+}
+
+.choseong-past {
+  margin-top: clamp(18px, 3.2vw, 26px);
+  padding-top: clamp(14px, 2.6vw, 20px);
+  border-top: 1px solid var(--line);
+}
+
+.choseong-past__label {
+  margin: 0 0 9px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.choseong-past__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.choseong-past__chip {
+  padding: 6px 13px;
+  font-family: var(--sans);
+  font-size: 0.775rem;
+  color: var(--ink-soft);
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.3s var(--ease), background 0.3s var(--ease),
+    border-color 0.3s var(--ease);
+}
+
+.choseong-past__chip:hover {
+  color: var(--ink);
+  background: #fffdf8;
+  border-color: var(--accent, #cfcbdd);
+}
+
+.choseong-past__chip.is-on {
+  color: var(--accent-ink, #5b5675);
+  background: var(--accent-soft, #eeeaf3);
+  border-color: var(--accent, #cfcbdd);
+}
+
+.choseong-past__note {
+  margin: 9px 0 0;
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+}
+
+@media (max-width: 720px) {
+  .choseong-cards {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .choseong-card {
+    aspect-ratio: auto;
+    min-height: 178px;
+  }
+
+  .choseong-card__face {
+    padding: 18px 20px;
+  }
+
+  .choseong-card__initials {
+    font-size: clamp(1.7rem, 8vw, 2.2rem);
+  }
+
+  .choseong-card__hint {
+    font-size: 0.74rem;
+  }
+
+  .choseong-card__word {
+    font-size: 1.6rem;
+  }
+
+  .choseong-slot__tools .ghost-btn {
+    padding: 7px 14px;
+    font-size: 0.8rem;
+  }
+}
+
+html.is-calm .choseong-card__inner,
+html.is-calm .choseong-feel__chip,
+html.is-calm .choseong-past__chip {
+  transition-duration: 0.01s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choseong-card__inner { transition-duration: 0.01s; }
+}
+
+/* =========================================================
+   Reading font — four quiet pairs, chosen by the reader
+   Every file is a small local subset in fonts/, so a theme costs one
+   download at most, and the mini-app carries them too. A theme names its
+   Korean companion right after the Latin face: the Latin letters come
+   from the first family, the Hangul (and 초성) from the second, so no
+   theme can leave a word unreadable.
+   ========================================================= */
+
+@font-face {
+  font-family: "Jua";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/jua-subset.woff2") format("woff2"), url("fonts/jua-subset.woff") format("woff");
+}
+
+@font-face {
+  font-family: "Gowun Dodum";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/gowun-dodum-subset.woff2") format("woff2"),
+    url("fonts/gowun-dodum-subset.woff") format("woff");
+}
+
+@font-face {
+  font-family: "Gowun Batang";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/gowun-batang-subset.woff2") format("woff2"),
+    url("fonts/gowun-batang-subset.woff") format("woff");
+}
+
+@font-face {
+  font-family: "Gowun Batang";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/gowun-batang-bold-subset.woff2") format("woff2"),
+    url("fonts/gowun-batang-bold-subset.woff") format("woff");
+}
+
+@font-face {
+  font-family: "EB Garamond";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/eb-garamond-subset.woff2") format("woff2"),
+    url("fonts/eb-garamond-subset.woff") format("woff");
+}
+
+@font-face {
+  font-family: "EB Garamond";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/eb-garamond-italic-subset.woff2") format("woff2"),
+    url("fonts/eb-garamond-italic-subset.woff") format("woff");
+}
+
+/* ② Soft rounded — Jua's round letters over Nunito's quiet reading. */
+html[data-font="soft"] {
+  --serif: "Jua", "Gowun Dodum", "Lora", "Apple SD Gothic Neo", "Malgun Gothic",
+    "Noto Sans KR", system-ui, sans-serif;
+  --sans: "Nunito", "Gowun Dodum", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic",
+    "Noto Sans KR", system-ui, sans-serif;
+}
+
+/* ③ Calm serif — the reading is a book, the titles keep Lora. */
+html[data-font="serif"] {
+  font-size: 17px;
+  --serif: "Lora", "Gowun Batang", "Iowan Old Style", Palatino, Georgia, serif;
+  --sans: "EB Garamond", "Gowun Batang", Georgia, "Nanum Myeongjo", "AppleMyungjo", serif;
+}
+
+/* ④ Korean warm — Hangul first, so a Korean word looks like a letter. */
+html[data-font="korean"] {
+  font-size: 16.5px;
+  --serif: "Gowun Batang", "Lora", "Nanum Myeongjo", "AppleMyungjo", Georgia, serif;
+  --sans: "Gowun Dodum", "Nunito", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic",
+    "Noto Sans KR", system-ui, sans-serif;
+}
+
+/* The document pages gather the way back and the font button on one side. */
+.doc__top-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* A pair of places for the button: the play screens' header, or a doc's top. */
+.font-switch {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.font-switch__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: var(--serif);
+  font-size: 0.92rem;
+  letter-spacing: 0.01em;
+  color: var(--ink-soft);
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(88, 74, 54, 0.10);
+  box-shadow: var(--shadow-sm);
+  transition: color 0.3s var(--ease), background 0.3s var(--ease),
+    border-color 0.3s var(--ease), transform 0.3s var(--ease);
+}
+
+.font-switch__btn:hover {
+  color: var(--sage-deep);
+  background: #fffdf8;
+  border-color: rgba(143, 163, 126, 0.45);
+  transform: translateY(-1px);
+}
+
+.font-switch__btn[aria-expanded="true"] {
+  color: var(--sage-deep);
+  background: #fffdf8;
+  border-color: rgba(143, 163, 126, 0.55);
+}
+
+.doc__top .font-switch__btn {
+  height: 36px;
+  min-width: 38px;
+  padding: 0 10px;
+  font-size: 0.82rem;
+  box-shadow: none;
+}
+
+.font-menu {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  z-index: 60;
+  width: min(272px, 82vw);
+  padding: 9px;
+  border-radius: 18px;
+  background: rgba(255, 253, 248, 0.97);
+  border: 1px solid rgba(88, 74, 54, 0.1);
+  box-shadow: 0 26px 50px -30px rgba(88, 74, 54, 0.75);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transform-origin: top right;
+  animation: menuIn 0.24s var(--ease) both;
+}
+
+@keyframes menuIn {
+  from { opacity: 0; transform: translateY(-4px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+.font-menu__label {
+  margin: 3px 8px 8px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.font-menu__option {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  text-align: left;
+  color: var(--ink);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+.font-menu__option:hover {
+  background: rgba(240, 238, 228, 0.7);
+}
+
+.font-menu__option[aria-pressed="true"] {
+  background: rgba(233, 240, 224, 0.72);
+  border-color: rgba(143, 163, 126, 0.45);
+}
+
+.font-menu__sample {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 38px;
+  border-radius: 10px;
+  font-size: 1.02rem;
+  line-height: 1;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(88, 74, 54, 0.08);
+}
+
+.font-menu__option[data-font="default"] .font-menu__sample {
+  font-family: "Lora", Georgia, serif;
+}
+
+.font-menu__option[data-font="soft"] .font-menu__sample {
+  font-family: "Jua", "Gowun Dodum", system-ui, sans-serif;
+}
+
+.font-menu__option[data-font="serif"] .font-menu__sample {
+  font-family: "EB Garamond", "Gowun Batang", Georgia, serif;
+  font-size: 1.14rem;
+}
+
+.font-menu__option[data-font="korean"] .font-menu__sample {
+  font-family: "Gowun Batang", "Nanum Myeongjo", serif;
+}
+
+.font-menu__text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.font-menu__name {
+  font-size: 0.855rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.font-menu__note {
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--ink-faint);
+}
+
+.font-menu__foot {
+  margin: 7px 8px 2px;
+  font-size: 0.68rem;
+  line-height: 1.5;
+  color: var(--ink-faint);
+}
+
+html.is-calm .font-menu { animation: none; }
+
+@media (max-width: 420px) {
+  .font-switch__btn {
+    min-width: 40px;
+    height: 40px;
+    padding: 0 10px;
+    font-size: 0.86rem;
+  }
+
+  .font-menu {
+    width: min(252px, 88vw);
+  }
+}

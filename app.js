@@ -703,7 +703,7 @@
       { id: 'wound', label: 'Wound up', picks: ['breath', 'sound', 'release'] },
       { id: 'foggy', label: 'Foggy', picks: ['rain', 'hue', 'sound'] },
       { id: 'heavy', label: 'Heavy heart', picks: ['release', 'breath', 'memory'] },
-      { id: 'curious', label: 'Just curious', picks: ['sand', 'mandala', 'untangle'] }
+      { id: 'curious', label: 'Just curious', picks: ['sand', 'mandala', 'choseong'] }
     ];
     var chosen = null;
     var chips = null;
@@ -835,6 +835,7 @@
       mandala: 'Mandala Coloring',
       hue: 'Hue Harmony',
       memory: 'Calm Memory',
+      choseong: 'Choseong Cards',
       release: 'Let It Go',
       breath: 'Breathe',
       sound: 'Sound Room'
@@ -884,7 +885,8 @@
       { view: 'stones', line: 'Set one pebble on another and find the balance.' },
       { view: 'mandala', line: 'Fill a single petal with whatever color draws you.' },
       { view: 'hue', line: 'Blend the two ends of the row into one soft flow.' },
-      { view: 'memory', line: 'Turn over two cards. Nothing here is being timed.' }
+      { view: 'memory', line: 'Turn over two cards. Nothing here is being timed.' },
+      { view: 'choseong', line: 'Three Korean words behind their first letters. Turn one over.' }
     ];
 
     function pad(n) { return n < 10 ? '0' + n : String(n); }
@@ -4809,6 +4811,504 @@
   })();
 
   /* ---------------------------------------------------------
+     Choseong Cards — three Korean words a day
+
+     Each day has three warm Korean words, shown at first only by the
+     initial consonant of every syllable (초성). The three come from the
+     date itself, so everyone who opens the page on the same day in Seoul
+     sees the same cards, and an earlier day can be opened again by turning
+     its date back into cards. Nothing is fetched, and nothing is stored
+     except an optional one-word check-in in this browser.
+     --------------------------------------------------------- */
+  var Choseong = (function () {
+    // Two to four syllables, warm and ordinary: weather, small animals,
+    // things in a kitchen, a path, a light. No slang, no brands, and no
+    // word made by pushing two words together by hand.
+    var WORDS = [
+      { word: '이슬비', rom: 'i-seul-bi', en: 'drizzle', line: 'A light rain that barely makes a sound.' },
+      { word: '보름달', rom: 'bo-reum-dal', en: 'full moon', line: 'The moon at its roundest, over the roof.' },
+      { word: '햇살', rom: 'haet-sal', en: 'sunlight', line: 'Sunlight that falls warm and unhurried.' },
+      { word: '가을밤', rom: 'ga-eul-bam', en: 'autumn night', line: 'A night in autumn, cool and clear.' },
+      { word: '소나기', rom: 'so-na-gi', en: 'sudden shower', line: 'Rain that arrives all at once, then leaves.' },
+      { word: '봄바람', rom: 'bom-ba-ram', en: 'spring breeze', line: 'The first breeze that does not feel cold.' },
+      { word: '아침안개', rom: 'a-chim-an-gae', en: 'morning mist', line: 'Mist lying low before anyone is up.' },
+      { word: '노을빛', rom: 'no-eul-bit', en: 'sunset glow', line: 'The red-gold light of a setting sun.' },
+      { word: '별빛', rom: 'byeol-bit', en: 'starlight', line: 'Light that has come a long way to reach you.' },
+      { word: '달빛', rom: 'dal-bit', en: 'moonlight', line: 'A quiet light to walk home by.' },
+      { word: '첫눈', rom: 'cheot-nun', en: 'first snow', line: 'The first snow of the year, still falling.' },
+      { word: '눈송이', rom: 'nun-song-i', en: 'snowflake', line: 'One flake, seen closely, on a sleeve.' },
+      { word: '산들바람', rom: 'san-deul-ba-ram', en: 'gentle breeze', line: 'A breeze just strong enough to move a leaf.' },
+      { word: '풀잎', rom: 'pul-ip', en: 'blade of grass', line: 'A single blade of grass, wet with dew.' },
+      { word: '솔바람', rom: 'sol-ba-ram', en: 'wind in pines', line: 'Wind passing through a pine wood.' },
+      { word: '물소리', rom: 'mul-so-ri', en: 'water sound', line: 'The sound of water going somewhere.' },
+      { word: '빗소리', rom: 'bit-so-ri', en: 'rain sound', line: 'Rain on a window, at an easy volume.' },
+      { word: '새소리', rom: 'sae-so-ri', en: 'birdsong', line: 'Birds at an hour when nothing else is loud.' },
+      { word: '고양이', rom: 'go-yang-i', en: 'cat', line: 'A cat, asleep in the warmest spot in the room.' },
+      { word: '강아지풀', rom: 'gang-a-ji-pul', en: 'foxtail grass', line: 'Foxtail grass nodding by the path.' },
+      { word: '민들레', rom: 'min-deul-le', en: 'dandelion', line: 'A dandelion that has gone to seed.' },
+      { word: '진달래', rom: 'jin-dal-rae', en: 'azalea', line: 'The pink of azaleas in early spring.' },
+      { word: '목련꽃', rom: 'mok-ryeon-kkot', en: 'magnolia', line: 'A magnolia flower, open before its leaves.' },
+      { word: '라일락', rom: 'ra-i-rak', en: 'lilac', line: 'Lilac, and the smell of a May evening.' },
+      { word: '은하수', rom: 'eun-ha-su', en: 'Milky Way', line: 'The pale band of stars on a clear night.' },
+      { word: '잔물결', rom: 'jan-mul-gyeol', en: 'small ripples', line: 'Ripples small enough to count.' },
+      { word: '물안개', rom: 'mul-an-gae', en: 'mist on water', line: 'Mist sitting on the surface of a lake.' },
+      { word: '오솔길', rom: 'o-sol-gil', en: 'narrow path', line: 'A narrow path that asks you to walk slowly.' },
+      { word: '돌담길', rom: 'dol-dam-gil', en: 'wall-lined lane', line: 'A lane beside an old stone wall.' },
+      { word: '기와집', rom: 'gi-wa-jip', en: 'tiled house', line: 'A house with a curved tiled roof.' },
+      { word: '온돌방', rom: 'on-dol-bang', en: 'warm-floor room', line: 'A room warmed from the floor up.' },
+      { word: '담요', rom: 'dam-yo', en: 'blanket', line: 'A blanket that is just the right weight.' },
+      { word: '목도리', rom: 'mok-do-ri', en: 'scarf', line: 'A scarf wrapped twice against the cold.' },
+      { word: '따뜻함', rom: 'tta-tteut-ham', en: 'warmth', line: 'The warmth left in a mug by your hand.' },
+      { word: '포근함', rom: 'po-geun-ham', en: 'snugness', line: 'The feeling of being tucked in.' },
+      { word: '고요함', rom: 'go-yo-ham', en: 'stillness', line: 'A stillness with nothing in it that needs you.' },
+      { word: '아침밥', rom: 'a-chim-bap', en: 'breakfast', line: 'Rice in the morning, warm and plain.' },
+      { word: '된장국', rom: 'doen-jang-guk', en: 'soybean soup', line: 'Soybean paste soup, still steaming.' },
+      { word: '보리차', rom: 'bo-ri-cha', en: 'barley tea', line: 'Barley tea, cooled, in a glass jug.' },
+      { word: '찻잔', rom: 'chat-jan', en: 'teacup', line: 'A teacup warming both hands.' },
+      { word: '등불', rom: 'deung-bul', en: 'small lamp', line: 'One lamp left on in a dark room.' },
+      { word: '촛불', rom: 'chot-bul', en: 'candlelight', line: 'Candlelight, moving a little when you breathe.' },
+      { word: '모닥불', rom: 'mo-dak-bul', en: 'campfire', line: 'A small fire, and faces around it.' },
+      { word: '수평선', rom: 'su-pyeong-seon', en: 'horizon', line: 'The line where the sea gives up being sea.' },
+      { word: '파도소리', rom: 'pa-do-so-ri', en: 'wave sound', line: 'Waves arriving, and arriving.' },
+      { word: '갈매기', rom: 'gal-mae-gi', en: 'seagull', line: 'A seagull going nowhere in particular.' },
+      { word: '조약돌', rom: 'jo-yak-dol', en: 'pebble', line: 'A pebble worn smooth by water.' },
+      { word: '자갈길', rom: 'ja-gal-gil', en: 'gravel path', line: 'Gravel underfoot, the sound of the walk.' },
+      { word: '밤하늘', rom: 'bam-ha-neul', en: 'night sky', line: 'The sky you look up into by accident.' },
+      { word: '초승달', rom: 'cho-seung-dal', en: 'crescent moon', line: 'A thin crescent, early in the evening.' },
+      { word: '무지개', rom: 'mu-ji-gae', en: 'rainbow', line: 'A rainbow you did not expect to see.' },
+      { word: '안개꽃', rom: 'an-gae-kkot', en: 'baby’s breath', line: 'Small white flowers among larger ones.' },
+      { word: '낮잠', rom: 'nat-jam', en: 'afternoon nap', line: 'A nap that lasts exactly long enough.' },
+      { word: '느티나무', rom: 'neu-ti-na-mu', en: 'zelkova tree', line: 'An old zelkova shading the whole yard.' },
+      { word: '이끼', rom: 'i-kki', en: 'moss', line: 'Moss on a stone that has not moved.' }
+    ];
+
+    // The nineteen initial consonants of the Hangul syllable block, in order.
+    var INITIALS = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ',
+      'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+    var FEELS = [
+      { id: 'lighter', label: 'A little lighter' },
+      { id: 'same', label: 'About the same' },
+      { id: 'softer', label: 'Softer' }
+    ];
+    var DAYS_BACK = 7;
+    var FEEL_KEY = 'kumbi.choseong.feel';
+    var ORDINAL = ['one', 'two', 'three'];
+    var WEEKDAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    var MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+      'August', 'September', 'October', 'November', 'December'];
+    var MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    var imul = Math.imul || function (a, b) {
+      var ah = (a >>> 16) & 0xffff;
+      var al = a & 0xffff;
+      var bh = (b >>> 16) & 0xffff;
+      var bl = b & 0xffff;
+      return ((al * bl) + (((ah * bl + al * bh) << 16) >>> 0) | 0);
+    };
+
+    var list = null;
+    var statusEl = null;
+    var dayLabel = null;
+    var todayBtn = null;
+    var guessWrap = null;
+    var guessInput = null;
+    var feelBox = null;
+    var feelChips = null;
+    var pastRow = null;
+
+    var currentKey = '';
+    var onToday = true;
+    var picked = [];
+    var revealed = [];
+    var hintStage = [];
+    var celebrated = false;
+
+    function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+    function keyFromDate(d) {
+      return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
+    }
+
+    // Korea keeps one time all year, so a fixed +9 hours is the Seoul clock.
+    function kstNow(offsetDays) {
+      return new Date(Date.now() + 9 * 3600000 + (offsetDays || 0) * 86400000);
+    }
+
+    function todayKey() { return keyFromDate(kstNow(0)); }
+
+    function shiftKey(key, days) {
+      var p = key.split('-');
+      return keyFromDate(new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]) + days * 86400000));
+    }
+
+    function prettyDate(key) {
+      var p = key.split('-');
+      var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+      return WEEKDAY[d.getUTCDay()] + ', ' + (+p[2]) + ' ' + MONTH[+p[1] - 1] + ' ' + p[0];
+    }
+
+    function seedOf(text) {
+      var h = 2166136261;
+      for (var i = 0; i < text.length; i++) {
+        h ^= text.charCodeAt(i);
+        h = imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    // mulberry32: small, and the same sequence in every browser.
+    function randomFrom(seed) {
+      var a = seed >>> 0;
+      return function () {
+        a = (a + 0x6D2B79F5) >>> 0;
+        var t = a;
+        t = imul(t ^ (t >>> 15), t | 1);
+        t ^= t + imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // 초성, worked out from the syllable's place in the Hangul block:
+    // one initial consonant for every 588 syllables, in the order above.
+    function initialsOf(word) {
+      var out = [];
+      for (var i = 0; i < word.length; i++) {
+        var code = word.charCodeAt(i);
+        if (code >= 0xAC00 && code <= 0xD7A3) {
+          out.push(INITIALS[Math.floor((code - 0xAC00) / 588)]);
+        } else {
+          out.push(word.charAt(i));
+        }
+      }
+      return out;
+    }
+
+    function syllablesOf(word) {
+      var n = 0;
+      for (var i = 0; i < word.length; i++) {
+        var c = word.charCodeAt(i);
+        if (c >= 0xAC00 && c <= 0xD7A3) n += 1;
+      }
+      return n || word.length;
+    }
+
+    function shapeOf(word) {
+      return initialsOf(word).join('') + syllablesOf(word);
+    }
+
+    function wordsFor(key) {
+      var rand = randomFrom(seedOf('choseong:' + key));
+      var pool = WORDS.slice();
+      for (var i = pool.length - 1; i > 0; i--) {
+        var j = Math.floor(rand() * (i + 1));
+        var tmp = pool[i];
+        pool[i] = pool[j];
+        pool[j] = tmp;
+      }
+      var out = [];
+      var seen = [];
+      for (var k = 0; k < pool.length && out.length < 3; k++) {
+        // Two cards with the same letters and the same length would read as
+        // one card twice, so the second of them waits for another day.
+        var shape = shapeOf(pool[k].word);
+        if (seen.indexOf(shape) !== -1) continue;
+        seen.push(shape);
+        out.push(pool[k]);
+      }
+      return out;
+    }
+
+    function el(tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = text;
+      return node;
+    }
+
+    function cardEl(item, i) {
+      var syllables = syllablesOf(item.word);
+      var li = el('li', 'choseong-slot');
+
+      var card = el('button', 'choseong-card');
+      card.type = 'button';
+      card.setAttribute('aria-pressed', 'false');
+      card.setAttribute('aria-label', 'Card ' + ORDINAL[i] + ', ' + syllables +
+        (syllables === 1 ? ' syllable' : ' syllables') + ', face down');
+
+      var inner = el('span', 'choseong-card__inner');
+      var front = el('span', 'choseong-card__face choseong-card__face--front');
+      front.appendChild(el('span', 'choseong-card__count',
+        'Card ' + ORDINAL[i] + ' · ' + syllables + (syllables === 1 ? ' syllable' : ' syllables')));
+      var initials = el('span', 'choseong-card__initials', initialsOf(item.word).join(' '));
+      initials.lang = 'ko';
+      front.appendChild(initials);
+      var hintLine = el('span', 'choseong-card__hint', 'Tap to turn it over');
+      hintLine.setAttribute('aria-live', 'polite');
+      front.appendChild(hintLine);
+
+      var back = el('span', 'choseong-card__face choseong-card__face--back');
+      var wordEl = el('span', 'choseong-card__word', item.word);
+      wordEl.lang = 'ko';
+      back.appendChild(wordEl);
+      back.appendChild(el('span', 'choseong-card__rom', item.rom));
+      back.appendChild(el('span', 'choseong-card__en', item.en));
+      back.appendChild(el('span', 'choseong-card__line', item.line));
+
+      inner.appendChild(front);
+      inner.appendChild(back);
+      card.appendChild(inner);
+      card.addEventListener('click', function () {
+        if (revealed[i]) {
+          // A card that has been seen can be turned over again and again;
+          // nothing about it changes.
+          card.classList.toggle('is-showing');
+          Sound.chime(523.25, 0.5, 0.02);
+          return;
+        }
+        reveal(i, 'tap');
+      });
+
+      var tools = el('div', 'choseong-slot__tools');
+      var hintBtn = el('button', 'ghost-btn small', 'Hint');
+      hintBtn.type = 'button';
+      hintBtn.setAttribute('data-tool', 'hint');
+      hintBtn.setAttribute('aria-label', 'A hint for card ' + ORDINAL[i]);
+      hintBtn.addEventListener('click', function () { hint(i); });
+      var revealBtn = el('button', 'ghost-btn small', 'Reveal');
+      revealBtn.type = 'button';
+      revealBtn.setAttribute('data-tool', 'reveal');
+      revealBtn.setAttribute('aria-label', 'Turn over card ' + ORDINAL[i]);
+      revealBtn.addEventListener('click', function () { reveal(i, 'button'); });
+      tools.appendChild(hintBtn);
+      tools.appendChild(revealBtn);
+
+      li.appendChild(card);
+      li.appendChild(tools);
+      return li;
+    }
+
+    function hintText(item, stage) {
+      var romParts = item.rom.split('-');
+      if (stage === 0) return 'It starts with ' + item.word.charAt(0) + ' — ' + romParts[0] + '.';
+      if (stage === 1) return 'In English it begins with “' + item.en.charAt(0).toLowerCase() + '”.';
+      return 'It ends with ' + item.word.charAt(item.word.length - 1) + ' — ' +
+        romParts[romParts.length - 1] + '.';
+    }
+
+    function hint(i) {
+      if (!list || revealed[i] || !picked[i]) return;
+      var slot = list.children[i];
+      if (!slot || hintStage[i] >= 3) return;
+      var stage = hintStage[i];
+      hintStage[i] = stage + 1;
+      var lineEl = slot.querySelector('.choseong-card__hint');
+      if (lineEl) {
+        setText(lineEl, hintText(picked[i], stage));
+        lineEl.classList.add('is-on');
+      }
+      var hintBtn = slot.querySelector('[data-tool="hint"]');
+      if (hintBtn) {
+        if (hintStage[i] >= 3) {
+          hintBtn.textContent = 'No more hints';
+          hintBtn.disabled = true;
+        } else {
+          hintBtn.textContent = 'One more hint';
+        }
+      }
+      Sound.chime(587.33, 0.9, 0.03);
+      Track.event('choseong_hint', { position: i + 1, stage: hintStage[i] });
+    }
+
+    function reveal(i, source) {
+      if (!list || revealed[i] || !picked[i]) return;
+      var slot = list.children[i];
+      if (!slot) return;
+      revealed[i] = true;
+      var card = slot.querySelector('.choseong-card');
+      if (card) {
+        card.classList.add('is-flipped');
+        card.classList.add('is-showing');
+        card.setAttribute('aria-pressed', 'true');
+        card.setAttribute('aria-label', 'Card ' + ORDINAL[i] + ', ' + picked[i].word + ' — ' +
+          picked[i].rom + ', ' + picked[i].en + '. ' + picked[i].line);
+      }
+      var revealBtn = slot.querySelector('[data-tool="reveal"]');
+      if (revealBtn) {
+        revealBtn.textContent = 'Turned over';
+        revealBtn.disabled = true;
+      }
+      var hintBtn = slot.querySelector('[data-tool="hint"]');
+      if (hintBtn) {
+        hintBtn.textContent = 'Seen';
+        hintBtn.disabled = true;
+      }
+      Sound.chime(659.25, 1.8, 0.055);
+      Track.event('choseong_reveal', { position: i + 1, source: source || 'tap' });
+      checkAll();
+    }
+
+    function checkAll() {
+      for (var i = 0; i < picked.length; i++) {
+        if (!revealed[i]) return;
+      }
+      if (feelBox) {
+        feelBox.hidden = false;
+        paintFeels();
+      }
+      if (celebrated) return;
+      celebrated = true;
+      setText(statusEl, 'That’s all three for today. Nothing else is asked of you.');
+      window.setTimeout(function () { Sound.chime(783.99, 3, 0.07); }, 420);
+    }
+
+    function readFeel() {
+      var raw = null;
+      try { raw = window.localStorage.getItem(FEEL_KEY); } catch (err) { raw = null; }
+      if (!raw) return { day: '', feel: '' };
+      var at = raw.indexOf('|');
+      if (at === -1) return { day: '', feel: raw };
+      return { day: raw.slice(0, at), feel: raw.slice(at + 1) };
+    }
+
+    function paintFeels() {
+      if (!feelChips) return;
+      var saved = readFeel();
+      var on = saved.day === currentKey ? saved.feel : '';
+      $$('.choseong-feel__chip', feelChips).forEach(function (chip) {
+        var pressed = chip.getAttribute('data-feel') === on;
+        chip.classList.toggle('is-on', pressed);
+        chip.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+      });
+    }
+
+    function chooseFeel(id) {
+      try { window.localStorage.setItem(FEEL_KEY, currentKey + '|' + id); } catch (err) { /* ignore */ }
+      paintFeels();
+      Sound.chime(659.25, 1.2, 0.04);
+      Track.event('choseong_feel', { feeling: id });
+    }
+
+    function checkGuess() {
+      if (!guessInput) return;
+      var guess = (guessInput.value || '').replace(/\s+/g, '');
+      if (!guess) {
+        setText(statusEl, 'A word, if you would like to try one — or simply turn a card over.');
+        return;
+      }
+      for (var i = 0; i < picked.length; i++) {
+        if (picked[i].word !== guess) continue;
+        if (revealed[i]) {
+          setText(statusEl, picked[i].word + ' — you have already turned that one over. Lovely.');
+          return;
+        }
+        reveal(i, 'guess');
+        setText(statusEl, picked[i].word + ' — that’s it. ' + picked[i].rom + ' · ' + picked[i].en + '. Well found.');
+        Sound.chime(783.99, 2.4, 0.075);
+        Track.event('choseong_guess_correct', { position: i + 1 });
+        guessInput.value = '';
+        return;
+      }
+      setText(statusEl, 'Not quite — and nothing is lost by it. A hint is there, or turn the card over whenever you like.');
+      Sound.chime(523.25, 0.6, 0.02);
+    }
+
+    function paintPast() {
+      if (!pastRow) return;
+      pastRow.innerHTML = '';
+      var today = todayKey();
+      for (var i = 1; i <= DAYS_BACK; i++) {
+        var key = shiftKey(today, -i);
+        var p = key.split('-');
+        var chip = el('button', 'choseong-past__chip',
+          i === 1 ? 'Yesterday' : MONTH_SHORT[+p[1] - 1] + ' ' + (+p[2]));
+        chip.type = 'button';
+        chip.setAttribute('data-day', key);
+        chip.setAttribute('aria-label', prettyDate(key));
+        chip.setAttribute('aria-pressed', key === currentKey ? 'true' : 'false');
+        if (key === currentKey) chip.classList.add('is-on');
+        chip.addEventListener('click', function (ev) {
+          render(ev.currentTarget.getAttribute('data-day'));
+        });
+        pastRow.appendChild(chip);
+      }
+    }
+
+    function render(key) {
+      currentKey = key || todayKey();
+      onToday = currentKey === todayKey();
+      picked = wordsFor(currentKey);
+      revealed = [];
+      hintStage = [];
+      celebrated = false;
+      for (var i = 0; i < picked.length; i++) {
+        revealed.push(false);
+        hintStage.push(0);
+      }
+      if (list) {
+        list.innerHTML = '';
+        for (var j = 0; j < picked.length; j++) list.appendChild(cardEl(picked[j], j));
+      }
+      setText(statusEl, '');
+      if (dayLabel) {
+        setText(dayLabel, onToday ? 'Today · ' + prettyDate(currentKey) : prettyDate(currentKey));
+      }
+      if (todayBtn) todayBtn.hidden = onToday;
+      if (feelBox) feelBox.hidden = true;
+      if (guessWrap) guessWrap.hidden = false;
+      if (guessInput) guessInput.value = '';
+      paintPast();
+    }
+
+    function rollOver() {
+      if (onToday && currentKey !== todayKey()) render(todayKey());
+    }
+
+    function init() {
+      list = $('#choseongCards');
+      if (!list) return;
+      statusEl = $('#choseongStatus');
+      dayLabel = $('#choseongDayLabel');
+      todayBtn = $('#choseongToday');
+      guessWrap = $('#choseongGuessWrap');
+      guessInput = $('#choseongGuess');
+      feelBox = $('#choseongFeel');
+      feelChips = $('#choseongFeelChips');
+      pastRow = $('#choseongPastRow');
+
+      if (todayBtn) {
+        todayBtn.addEventListener('click', function () { render(todayKey()); });
+      }
+      if (feelChips) {
+        FEELS.forEach(function (f) {
+          var chip = el('button', 'choseong-feel__chip', f.label);
+          chip.type = 'button';
+          chip.setAttribute('data-feel', f.id);
+          chip.setAttribute('aria-pressed', 'false');
+          chip.addEventListener('click', function () { chooseFeel(f.id); });
+          feelChips.appendChild(chip);
+        });
+      }
+      if (guessInput) {
+        guessInput.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            checkGuess();
+          }
+        });
+      }
+      var checkBtn = $('#choseongCheck');
+      if (checkBtn) checkBtn.addEventListener('click', checkGuess);
+
+      render(todayKey());
+      onVisibility(function (visible) {
+        if (visible) rollOver();
+      });
+    }
+
+    return { init: init, enter: rollOver, leave: function () {} };
+  })();
+
+  /* ---------------------------------------------------------
      Moving between screens
      Every play has a page and an address of its own now
      (/sand-garden/ and so on). The home screen still shows the same
@@ -4826,6 +5326,7 @@
     mandala: '/mandala-coloring/',
     hue: '/hue-harmony/',
     memory: '/calm-memory/',
+    choseong: '/choseong-cards/',
     release: '/let-it-go/',
     breath: '/breathe/',
     sound: '/sound-room/'
@@ -4990,6 +5491,7 @@
 
     Hue.init();
     Memory.init();
+    Choseong.init();
     Release.init();
     Breath.init();
     Sand.init();
@@ -5007,6 +5509,7 @@
     views.mandala = { el: $('#view-mandala'), title: 'Mandala Coloring', enter: Mandala.enter, leave: Mandala.leave };
     views.hue = { el: $('#view-hue'), title: 'Hue Harmony', enter: Hue.enter, leave: Hue.leave };
     views.memory = { el: $('#view-memory'), title: 'Calm Memory', enter: Memory.enter, leave: Memory.leave };
+    views.choseong = { el: $('#view-choseong'), title: 'Choseong Cards', enter: Choseong.enter, leave: Choseong.leave };
     views.release = { el: $('#view-release'), title: 'Let It Go', enter: Release.enter, leave: Release.leave };
     views.breath = { el: $('#view-breath'), title: 'Breathe', enter: Breath.enter, leave: Breath.leave };
     views.sound = { el: $('#view-sound'), title: 'Sound Room', enter: SoundRoom.enter, leave: SoundRoom.leave };

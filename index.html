@@ -11,7 +11,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kumbi · Mind Sanctuary</title>
-  <meta name="description" content="A quiet little playground to pause in. Zen sand garden, rainy window, untangling threads, stone stacking, mandala coloring, hue harmony, calm memory, letting go, and gentle breathing.">
+  <meta name="description" content="A quiet little playground to pause in. Zen sand garden, rainy window, untangling threads, stone stacking, mandala coloring, hue harmony, calm memory, three Korean words a day, letting go, and gentle breathing.">
   <meta name="theme-color" content="#f8f3ea">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Kumbi · Mind Sanctuary">
@@ -28,6 +28,7 @@
   <link rel="preload" href="fonts/lora-latin.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="fonts/nunito-latin.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <script src="font.js"></script>
 </head>
 <body>
   <div class="atmosphere" aria-hidden="true">
@@ -167,6 +168,14 @@
             <span class="garden-card__sub">Eight pairs</span>
             <span class="garden-card__desc">Turn over two cards and find the matching pictures.</span>
             <span class="garden-card__meta">3–6 min · Tap</span>
+          </a>
+
+          <a class="garden-card" href="https://kumbimind.com/choseong-cards/" data-activity="choseong" style="--accent:#cfcbdd; --accent-soft:#eeeaf3; --accent-ink:#5b5675">
+            <span class="garden-card__emoji" aria-hidden="true">🃏</span>
+            <span class="garden-card__title">Choseong Cards</span>
+            <span class="garden-card__sub">Three words a day</span>
+            <span class="garden-card__desc">Three Korean words, shown only by their first letters. Guess, hint, or turn one over.</span>
+            <span class="garden-card__meta">1–3 min · Tap</span>
           </a>
 
           <a class="garden-card" href="https://kumbimind.com/breathe/" data-activity="breath" style="--accent:#cfdccb; --accent-soft:#eaf1e6; --accent-ink:#4f6650">
@@ -354,6 +363,49 @@
           <div class="memory-grid" id="memoryGrid" role="group" aria-label="Sixteen memory cards"></div>
 
           <p class="status-message" id="memoryStatus" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- ============ Choseong Cards ============ -->
+      <section class="view" id="view-choseong" data-view="choseong" tabindex="-1" hidden>
+        <a class="back-link" href="#/">← Back to the sanctuary</a>
+        <div class="activity choseong" style="--accent:#cfcbdd; --accent-soft:#eeeaf3; --accent-ink:#5b5675">
+          <header class="activity__head">
+            <h2 class="activity__title">Choseong Cards <span class="activity__sub">Three words a day</span></h2>
+            <p class="activity__desc">Three warm Korean words, shown at first only by the first letters of their syllables. Take a hint, guess if you would like to, or turn a card over whenever you are ready.</p>
+          </header>
+
+          <div class="choseong-day">
+            <p class="choseong-day__label" id="choseongDayLabel">Today</p>
+            <button class="ghost-btn small" id="choseongToday" type="button" hidden>Back to today</button>
+          </div>
+          <p class="choseong-day__note">The same three cards for everyone, until midnight in Seoul.</p>
+
+          <ul class="choseong-cards" id="choseongCards" aria-label="Today's three cards"></ul>
+
+          <p class="status-message choseong-status" id="choseongStatus" role="status" aria-live="polite"></p>
+
+          <div class="choseong-guess" id="choseongGuessWrap">
+            <label class="choseong-guess__label" for="choseongGuess">If you would like to guess, in Korean</label>
+            <div class="choseong-guess__row">
+              <input id="choseongGuess" class="choseong-guess__input" type="text" autocomplete="off"
+                autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="이슬비">
+              <button class="ghost-btn small" id="choseongCheck" type="button">Check</button>
+            </div>
+            <p class="choseong-guess__note">Nothing you type is kept, and a wrong guess costs nothing at all.</p>
+          </div>
+
+          <div class="choseong-feel" id="choseongFeel" hidden>
+            <p class="choseong-feel__q">How does the day feel now?</p>
+            <div class="choseong-feel__chips" id="choseongFeelChips" role="group" aria-label="How does the day feel now?"></div>
+            <p class="choseong-feel__note">Only the choice is counted — never a word you typed.</p>
+          </div>
+
+          <div class="choseong-past" id="choseongPast">
+            <p class="choseong-past__label">The last seven days</p>
+            <div class="choseong-past__row" id="choseongPastRow" role="group" aria-label="Three other days of cards"></div>
+            <p class="choseong-past__note">Every day has three words of its own. Open one again to see what it held.</p>
+          </div>
         </div>
       </section>
 
